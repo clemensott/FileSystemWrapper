@@ -1,7 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Net;
 using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
 using FileSystemCommon;
 using FileSystemCommon.Models.FileSystem.Content;
@@ -13,8 +17,10 @@ using FileSystemWeb.Helpers;
 using FileSystemWeb.Models;
 using FileSystemWeb.Models.Exceptions;
 using FileSystemWeb.Models.Internal;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Net.Http.Headers;
 
 namespace FileSystemWeb.Controllers
 {
@@ -153,6 +159,27 @@ namespace FileSystemWeb.Controllers
 
             return FileHelper.GetInfo(folder, info);
         }
+        
+        [HttpGet("zip")]
+        public async Task DownloadZip([FromQuery] string path, CancellationToken ct)
+        {
+            string virtualPath = Utils.DecodePath(path);
+            if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7013);
+
+            string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            InternalFolder folder = await ShareFolderHelper.GetFolderItem(virtualPath, dbContext, userId);
+
+            if (!folder.Permission.Read) throw new ForbiddenException("No read permission", 7022);
+
+            Response.ContentType = "application/zip";
+            Response.Headers.ContentDisposition =
+                new ContentDispositionHeaderValue("attachment") { FileName = $"{folder.Name}.zip" }.ToString();
+
+            // BodyWriter.AsStream() erlaubt synchrone Writes, ohne AllowSynchronousIO zu aktivieren
+            Stream output = Response.BodyWriter.AsStream();
+
+            await FolderZipHelper.Zip(folder.PhysicalPath, output, ct);
+        }
 
         [HttpDelete("")]
         [HttpDelete("{encodedVirtualPath}")]
@@ -186,7 +213,8 @@ namespace FileSystemWeb.Controllers
         }
 
         [HttpGet("folderChanges")]
-        public async Task<ActionResult<FolderChangeResult>> FolderChanges([FromQuery] string path, [FromQuery] DateTime since,
+        public async Task<ActionResult<FolderChangeResult>> FolderChanges([FromQuery] string path,
+            [FromQuery] DateTime since,
             [FromQuery] int page = 0, [FromQuery] int pageSize = 1000)
         {
             string virtualPath = Utils.DecodePath(path);
@@ -194,7 +222,7 @@ namespace FileSystemWeb.Controllers
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
             InternalFolder folder = await ShareFolderHelper.GetFolderItem(virtualPath, dbContext, userId);
-            
+
             if (!folder.Permission.Info) throw new ForbiddenException("No info permission", 7019);
 
             FolderChange[] changes = await dbContext.FolderChanges
@@ -228,7 +256,8 @@ namespace FileSystemWeb.Controllers
         }
 
         [HttpGet("fileChanges")]
-        public async Task<ActionResult<FileChangeResult>> FileChanges([FromQuery] string path, [FromQuery] DateTime since,
+        public async Task<ActionResult<FileChangeResult>> FileChanges([FromQuery] string path,
+            [FromQuery] DateTime since,
             [FromQuery] int page = 0, [FromQuery] int pageSize = 1000)
         {
             string virtualPath = Utils.DecodePath(path);
@@ -236,7 +265,7 @@ namespace FileSystemWeb.Controllers
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
             InternalFolder folder = await ShareFolderHelper.GetFolderItem(virtualPath, dbContext, userId);
-            
+
             if (!folder.Permission.Info) throw new ForbiddenException("No info permission", 7021);
 
             FileChange[] changes = await dbContext.FileChanges
