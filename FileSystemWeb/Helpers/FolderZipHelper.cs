@@ -28,9 +28,11 @@ static class FolderZipHelper
         {
             ct.ThrowIfCancellationRequested();
 
-            ZipArchiveEntry entry = zip.CreateEntry(Path.GetFileName(filePath), CompressionLevel.Fastest);
-            await using Stream entryStream = entry.Open();
-            await using FileStream file = System.IO.File.OpenRead(filePath);
+            var entryName = Path.GetRelativePath(path, filePath).Replace('\\', '/');
+            var entry = zip.CreateEntry(entryName, CompressionLevel.Fastest);
+
+            await using var entryStream = entry.Open();
+            await using var file = File.OpenRead(filePath);
             await file.CopyToAsync(entryStream, ct);
         }
     } 
