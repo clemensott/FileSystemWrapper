@@ -22,7 +22,7 @@ namespace FileSystemUWP.Sync
 
             if (!dest.ServerPath.BothNullOrSequenceEqual(src.ServerPath)) dest.ServerPath = src.ServerPath;
             if (!dest.AllowList.BothNullOrSequenceEqual(src.AllowList)) dest.AllowList = src.AllowList;
-            if (!dest.DenyList.BothNullOrSequenceEqual(src.DenyList)) dest.AllowList = src.DenyList;
+            if (!dest.DenyList.BothNullOrSequenceEqual(src.DenyList)) dest.DenyList = src.DenyList;
 
             return dest;
         }

@@ -86,7 +86,7 @@ namespace FileSystemBackgroundUWP.Sync
             }
             finally
             {
-                if (currentSyncPairHandler != null) currentSyncPairHandler.ProgressHandler.Progress += CurrentSyncPairHandler_Progress;
+                if (currentSyncPairHandler != null) currentSyncPairHandler.ProgressHandler.Progress -= CurrentSyncPairHandler_Progress;
                 currentSyncPairHandler = null;
             }
         }
