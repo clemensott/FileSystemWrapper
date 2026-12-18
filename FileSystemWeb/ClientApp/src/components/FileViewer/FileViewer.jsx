@@ -29,7 +29,7 @@ export default function ({path, theme, onFileInfoLoaded, hideOpenFileLinkAction,
         if (path) {
             try {
                 setIsLoading(true);
-                const response = await API.getFileInfo(path);
+                const response = await API.getFileInfo(path, true);
 
                 if (response.ok) {
                     newFile = await response.json();
@@ -78,7 +78,9 @@ export default function ({path, theme, onFileInfoLoaded, hideOpenFileLinkAction,
 
         switch (getFileType(file.extension)) {
             case 'image':
-                return <ImageViewer path={file.path} onError={setViewerError}/>;
+                // Don't load thumbnail for GIFs because it would not be animated anymore.
+                const isGif = file.extension.toUpperCase() === '.GIF';
+                return <ImageViewer path={file.path} thumbnailBase64={file.thumbnailBase64} showThumbnail={!isGif} onError={setViewerError}/>;
 
             case 'text':
                 return file.size <= 500 * 1024 ? (

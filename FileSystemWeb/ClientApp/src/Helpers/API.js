@@ -94,9 +94,13 @@ export default class API {
         });
     }
 
-    static getFileInfo(path) {
+    static getFileInfo(path, withThumbnail) {
         return this.fetch('/files/info', {
             path,
+            query: [{
+                key: 'withThumbnail',
+                value: !!withThumbnail,
+            }],
         });
     }
 

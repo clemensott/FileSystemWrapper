@@ -30,5 +30,11 @@ namespace FileSystemCommon.Models.FileSystem.Files
         public DateTime CreationTime { get; set; }
 
         public FileAttributes Attributes { get; set; }
+
+        /// <summary>
+        /// Contains a thumbnail encoded in Base 64 if file is an image and parameter "withThumbnail" is set.
+        /// Is null otherwise.
+        /// </summary>
+        public string ThumbnailBase64 { get; set; }
     }
 }

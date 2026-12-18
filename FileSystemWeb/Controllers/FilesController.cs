@@ -17,6 +17,8 @@ using FileSystemWeb.Models.RequestBodies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
+using NetVips;
+using StdOttStandard;
 
 namespace FileSystemWeb.Controllers
 {
@@ -64,6 +66,23 @@ namespace FileSystemWeb.Controllers
 
             string contentType = Utils.GetContentType(Path.GetExtension(file.Name));
             return PhysicalFile(file.PhysicalPath, contentType, file.Name);
+        }
+
+        [HttpGet("thumbnail")]
+        public async Task<ActionResult> GetThumbnail([FromQuery] string path, [FromQuery] int width = 1000)
+        {
+            string virtualPath = Utils.DecodePath(path);
+            if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9038);
+            
+            string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            InternalFile file = await ShareFileHelper.GetFileItem(virtualPath, dbContext, userId);
+
+            if (!file.Permission.Read) throw new ForbiddenException("No read permission.", 9039);
+            if (!System.IO.File.Exists(file.PhysicalPath)) throw new NotFoundException("File not found.", 9040);
+            
+            using Image thumb = Image.Thumbnail(file.PhysicalPath, 1000, size: Enums.Size.Down);
+            byte[] bytes = thumb.WriteToBuffer(".jpg[Q=80]");
+            return File(bytes, "image/jpeg");
         }
 
         [HttpGet("exists")]
@@ -132,7 +151,7 @@ namespace FileSystemWeb.Controllers
 
         [HttpGet("info")]
         [HttpGet("{encodedVirtualPath}/info")]
-        public async Task<ActionResult<FileItemInfo>> GetInfo(string encodedVirtualPath, [FromQuery] string path)
+        public async Task<ActionResult<FileItemInfo>> GetInfo(string encodedVirtualPath, [FromQuery] string path, [FromQuery] bool withThumbnail)
         {
             string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9009);
@@ -142,16 +161,32 @@ namespace FileSystemWeb.Controllers
 
             if (!file.Permission.Info) throw new ForbiddenException("No info permission.", 9010);
 
+            FileItemInfo itemInfo;
             try
             {
                 FileInfo info = new FileInfo(file.PhysicalPath);
                 if (!info.Exists) throw new NotFoundException("File not found.", 9011);
-                return FileHelper.GetInfo(file, info);
+                itemInfo= FileHelper.GetInfo(file, info);
             }
             catch (FileNotFoundException)
             {
                 throw new NotFoundException("File not found.", 9012);
             }
+            
+            try
+            {
+                if (withThumbnail && StdUtils.GetMimeType(itemInfo.Extension).StartsWith("image/"))
+                {
+                    using Image thumb = Image.Thumbnail(file.PhysicalPath, 200, size: Enums.Size.Down);
+                    byte[] bytes = thumb.WriteToBuffer(".jpg[Q=80]");
+                    itemInfo.ThumbnailBase64 = Convert.ToBase64String(bytes);
+                }
+            }
+            catch
+            {
+            }
+
+            return itemInfo;
         }
 
         [HttpPost("infoMany")]
@@ -170,13 +205,13 @@ namespace FileSystemWeb.Controllers
 
                 try
                 {
-                    if (path == null) throw new BadRequestException("Path encoding error.", 9013);
+                    if (path == null) throw new BadRequestException("Path encoding error.", 9037);
                     InternalFile file = await ShareFileHelper.GetFileItem(path, dbContext, userId);
 
                     if (!file.Permission.Info) throw new ForbiddenException("No hash permission.", 9035);
 
                     FileInfo info = new FileInfo(file.PhysicalPath);
-                    if (!info.Exists) throw new NotFoundException("File not found.", 9011);
+                    if (!info.Exists) throw new NotFoundException("File not found.", 9036);
                     fileItemInfo = FileHelper.GetInfo(file, info);
                     statusCode = HttpStatusCode.OK;
                 }
