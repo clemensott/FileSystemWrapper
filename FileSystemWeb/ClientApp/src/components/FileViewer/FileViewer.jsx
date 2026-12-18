@@ -1,5 +1,5 @@
 ﻿import React, {useEffect, useState} from 'react';
-import {getFileType} from '../../Helpers/Path';
+import {getFileType, getName, getParent} from '../../Helpers/Path';
 import ImageViewer from './ImageViewer';
 import TextViewer from './TextViewer';
 import MediaViewer from './MediaViewer';
@@ -17,6 +17,12 @@ export default function ({path, theme, onFileInfoLoaded, hideOpenFileLinkAction,
     const [contentError, setContentError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [file, setFile] = useState(null);
+
+    useEffect(() => {
+        return () => {
+            state.isUnmounted = true;
+        };
+    }, []);
 
     const setViewerError = (viewerError) => {
         if (!state.isUnmounted) setContentError(viewerError);
@@ -55,6 +61,18 @@ export default function ({path, theme, onFileInfoLoaded, hideOpenFileLinkAction,
             setFile(newFile);
             setIsLoading(false);
         }
+    }
+
+    useEffect(() => {
+        updateFile();
+    }, [path]);
+    
+    const getFileName = ()=>{
+        if(file){
+            return file.name;
+        }
+        
+        return getParent(path) ? getName(path) : null;
     }
 
     const renderContentError = (text) => {
@@ -107,16 +125,22 @@ export default function ({path, theme, onFileInfoLoaded, hideOpenFileLinkAction,
             </div>
         );
     };
+    
+    const renderContent = () => {
+        if (isLoading) {
+            return (
+                <div className="center">
+                    <Loading/>
+                </div>
+            );
+        }
 
-    useEffect(() => {
-        return () => {
-            state.isUnmounted = true;
-        };
-    }, []);
+        if (contentError) {
+            return renderContentError(contentError);
+        }
 
-    useEffect(() => {
-        updateFile();
-    }, [path]);
+        return file ? renderViewer() : null;
+    };
 
     if (error) {
         return (
@@ -128,38 +152,28 @@ export default function ({path, theme, onFileInfoLoaded, hideOpenFileLinkAction,
         );
     }
 
-    if (isLoading) {
-        return (
-            <div className="center">
-                <Loading/>
-            </div>
-        );
-    }
-
-    if (!file) {
-        return null;
-    }
-
     return (
         <div className="file-viewer-container">
             <div className="file-viewer-header-container">
                 <div style={{flexGrow: 1}}/>
-                <h4 className={`file-viewer-title ${theme}`}>{file.name}</h4>
+                <h4 className={`file-viewer-title ${theme}`}>{getFileName()}</h4>
                 <div style={{flexGrow: 1}}/>
                 <div className="m-1">
-                    <FileActionsDropdown file={file}
-                                         title="Options"
-                                         hideOpenFileLink={hideOpenFileLinkAction}
-                                         onDelete={() => deleteFileSystemItem(
-                                             file,
-                                             onClose,
-                                         )}/>
+                    {file && (
+                        <FileActionsDropdown file={file}
+                                             title="Options"
+                                             hideOpenFileLink={hideOpenFileLinkAction}
+                                             onDelete={() => deleteFileSystemItem(
+                                                 file,
+                                                 onClose,
+                                             )}/>
+                    )}
                 </div>
             </div>
             <div className="file-viewer-content-remaining">
                 <div className="file-viewer-content-container">
                     <div className="file-viewer-content">
-                        {contentError ? renderContentError(contentError) : renderViewer()}
+                        {renderContent()}
                     </div>
                 </div>
             </div>

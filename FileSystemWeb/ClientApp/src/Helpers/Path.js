@@ -16,7 +16,7 @@ export function normalizeFolder(path) {
 
 export function getName(path) {
     const normal = normalizeFile(path);
-    return normal && normal.substr(normal.lastIndexOf(API.config.directorySeparatorChar) + 1);
+    return normal && normal.substring(normal.lastIndexOf(API.config.directorySeparatorChar) + 1);
 }
 
 export function getParent(path) {
@@ -24,7 +24,7 @@ export function getParent(path) {
 
     const normal = normalizeFile(path);
     const index = normal.lastIndexOf(API.config.directorySeparatorChar);
-    return index >= 0 ? normal.substr(0, index) : '';
+    return index >= 0 ? normal.substring(0, index) : '';
 }
 
 function toUnicode(char) {
@@ -46,7 +46,7 @@ export function getExtension(path) {
 
     const normal = normalizeFile(path);
     const index = normal.lastIndexOf('.');
-    return index >= 0 ? normal.substr(index) : '';
+    return index >= 0 ? normal.substring(index) : '';
 }
 
 export function getFileType(extension) {
