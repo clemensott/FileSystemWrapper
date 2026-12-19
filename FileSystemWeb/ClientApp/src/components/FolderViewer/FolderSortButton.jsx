@@ -1,90 +1,34 @@
-﻿import React, { useState } from 'react';
-import { Dropdown, DropdownToggle, DropdownMenu, DropdownItem, } from 'reactstrap';
-import { fileSystemItemSortDirection, fileSystemItemSortType } from '../../constants';
+﻿import React from 'react';
+import {CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle} from '@coreui/react';
+import {fileSystemItemSortDirection, fileSystemItemSortType} from '../../constants';
 import './FolderSortButton.css';
 
-export default function FolderSortButton({ sortBy, onSortByChange }) {
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const toggleDropdown = () => setDropdownOpen(prevState => !prevState);
-
+export default function FolderSortButton({sortBy, onSortByChange}) {
     const isSelected = value => value.type === sortBy.type && value.direction === sortBy.direction;
-    const renderDropdownItem = ({ text, value }) => (
-        <DropdownItem
-            toggle
-            active={isSelected(value)}
-            onClick={() => typeof onSortByChange === 'function' && onSortByChange(value)}
-        >
-            {text}
-        </DropdownItem>
-    );
+    const sortOptions = [
+        {text: 'Name', type: fileSystemItemSortType.NAME},
+        {text: 'Size', type: fileSystemItemSortType.SIZE},
+        {text: 'Creation time', type: fileSystemItemSortType.CREATION_TIME},
+        {text: 'Last write time', type: fileSystemItemSortType.LAST_WRITE_TIME},
+        {text: 'Last access time', type: fileSystemItemSortType.LAST_ACCESS_TIME},
+    ].flatMap(({text, type}) => [
+        {text: `${text} ASC`, value: {type, direction: fileSystemItemSortDirection.ASC}},
+        {text: `${text} DESC`, value: {type, direction: fileSystemItemSortDirection.DESC}},
+    ]);
 
     return (
-        <Dropdown className="folder-sort-button-container" isOpen={dropdownOpen} toggle={toggleDropdown}>
-            <DropdownToggle>
-                <i className="fas fa-sort" />
-            </DropdownToggle>
-            <DropdownMenu end>
-                {
-                    renderDropdownItem({
-                        text: 'Name ASC',
-                        value: { type: fileSystemItemSortType.NAME, direction: fileSystemItemSortDirection.ASC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Name DESC',
-                        value: { type: fileSystemItemSortType.NAME, direction: fileSystemItemSortDirection.DESC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Size ASC',
-                        value: { type: fileSystemItemSortType.SIZE, direction: fileSystemItemSortDirection.ASC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Size DESC',
-                        value: { type: fileSystemItemSortType.SIZE, direction: fileSystemItemSortDirection.DESC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Creation time ASC',
-                        value: { type: fileSystemItemSortType.CREATION_TIME, direction: fileSystemItemSortDirection.ASC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Creation time DESC',
-                        value: { type: fileSystemItemSortType.CREATION_TIME, direction: fileSystemItemSortDirection.DESC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Last write time ASC',
-                        value: { type: fileSystemItemSortType.LAST_WRITE_TIME, direction: fileSystemItemSortDirection.ASC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Last write time DESC',
-                        value: { type: fileSystemItemSortType.LAST_WRITE_TIME, direction: fileSystemItemSortDirection.DESC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Last access time ASC',
-                        value: { type: fileSystemItemSortType.LAST_ACCESS_TIME, direction: fileSystemItemSortDirection.ASC }
-                    })
-                }
-                {
-                    renderDropdownItem({
-                        text: 'Last access time DESC',
-                        value: { type: fileSystemItemSortType.LAST_ACCESS_TIME, direction: fileSystemItemSortDirection.DESC }
-                    })
-                }
-            </DropdownMenu>
-        </Dropdown>
+        <CDropdown className="folder-sort-button-container" alignment="end">
+            <CDropdownToggle color="secondary" caret={false}>
+                <i className="fas fa-sort"/>
+            </CDropdownToggle>
+            <CDropdownMenu>
+                {sortOptions.map(({text, value}) => (
+                    <CDropdownItem as="button" key={text} active={isSelected(value)}
+                                   onClick={() => typeof onSortByChange === 'function' && onSortByChange(value)}>
+                        {text}
+                    </CDropdownItem>
+                ))}
+            </CDropdownMenu>
+        </CDropdown>
     );
 }

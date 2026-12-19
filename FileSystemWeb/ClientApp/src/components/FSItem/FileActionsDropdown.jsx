@@ -1,63 +1,60 @@
-﻿import React, { useState, useEffect } from 'react';
-import { Dropdown, DropdownToggle, DropdownMenu, DropdownItem, } from 'reactstrap';
+﻿import React from 'react';
+import {CDropdown, CDropdownDivider, CDropdownItem, CDropdownMenu, CDropdownToggle} from '@coreui/react';
 import DropdownLinkItem from './DropdownLinkItem';
-import { getFileType } from '../../Helpers/Path';
+import {getFileType} from '../../Helpers/Path';
 import formatFileSize from '../../Helpers/formatFileSize';
 import formatUrl from '../../Helpers/formatUrl';
 import {useAuth} from '../../contexts/AuthContext';
 
-export default function ({ file, title, hideOpenFileLink, onDelete }) {
+export default function ({file, title, hideOpenFileLink, onDelete}) {
     const {user} = useAuth();
 
     const fileOpenFileLink = `/file/view?path=${encodeURIComponent(file.path)}`;
-    const fileOpenContentLink = formatUrl({ resource: '/api/files', path: file.path });
-    const fileDownloadLink = formatUrl({ resource: '/api/files/download', path: file.path });
+    const fileOpenContentLink = formatUrl({resource: '/api/files', path: file.path});
+    const fileDownloadLink = formatUrl({resource: '/api/files/download', path: file.path});
     const fileShareFileLink = file.sharedId ?
         `/share/file/edit/${encodeURIComponent(file.path)}` :
         `/share/file/add?path=${encodeURIComponent(file.path)}`;
     const isSupportedFile = ['image', 'audio', 'video', 'text', 'pdf'].includes(getFileType(file.extension));
 
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const toggleDropdown = () => setDropdownOpen(prevState => !prevState);
-
     return (
-        <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown}>
-            <DropdownToggle caret>
+        <CDropdown alignment="end">
+            <CDropdownToggle color="secondary">
                 {title || ''}
-            </DropdownToggle>
-            <DropdownMenu end>
+            </CDropdownToggle>
+            <CDropdownMenu>
                 {!hideOpenFileLink ? (
                     <DropdownLinkItem disabled={!file.permission.info} to={fileOpenFileLink}
-                        target="_blank" rel="noopener noreferrer">
-                        <i className="me-2 fas fa-external-link-square-alt" />
+                                      target="_blank" rel="noopener noreferrer">
+                        <i className="me-2 fas fa-external-link-square-alt"/>
                         Open file in new tab
                     </DropdownLinkItem>
                 ) : null}
-                <DropdownLinkItem disabled={!file.permission.read || !isSupportedFile} to={fileOpenContentLink}
-                    target="_blank" rel="noopener noreferrer">
-                    <i className="me-2 fas fa-external-link-square-alt" />
+                <DropdownLinkItem disabled={!file.permission.read || !isSupportedFile} href={fileOpenContentLink}
+                                  target="_blank" rel="noopener noreferrer">
+                    <i className="me-2 fas fa-external-link-square-alt"/>
                     Open content in new tab
                 </DropdownLinkItem>
-                <DropdownLinkItem disabled={!file.permission.read} to={fileDownloadLink}
-                    download={file.name} target="_blank" rel="noopener noreferrer">
-                    <i className="me-2 fas fa-download" />
+                <DropdownLinkItem disabled={!file.permission.read} href={fileDownloadLink}
+                                  download={file.name} target="_blank" rel="noopener noreferrer">
+                    <i className="me-2 fas fa-download"/>
                     Download {file.size ? `(${formatFileSize(file.size)})` : ''}
                 </DropdownLinkItem>
-                <DropdownItem divider />
+                <CDropdownDivider/>
                 {user ? (
                     <DropdownLinkItem disabled={!file.permission.info} to={fileShareFileLink}>
-                        <i className="me-2 fas fa-share" />
+                        <i className="me-2 fas fa-share"/>
                         Share
                     </DropdownLinkItem>
                 ) : null}
                 {onDelete ? (
-                    <DropdownItem disabled={!file.permission.write}
-                        onClick={() => onDelete(file)}>
-                        <i className="me-2 fas fa-trash" />
+                    <CDropdownItem as="button" disabled={!file.permission.write}
+                                   onClick={() => onDelete(file)}>
+                        <i className="me-2 fas fa-trash"/>
                         Delete
-                    </DropdownItem>
+                    </CDropdownItem>
                 ) : null}
-            </DropdownMenu>
-        </Dropdown>
+            </CDropdownMenu>
+        </CDropdown>
     );
 }

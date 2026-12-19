@@ -1,19 +1,19 @@
 ﻿import React from 'react';
 import {Link} from 'react-router-dom';
-import {DropdownItem} from 'reactstrap';
-import './DropdownLinkItem.css';
+import {CDropdownItem} from '@coreui/react';
 
-function clickLink(e) {
-    const linkElement = e.target.querySelector('a');
-    if (linkElement) linkElement.click();
-}
+export default function ({to, href, disabled, children, ...props}) {
+    const linkProps = href !== undefined ? {href} : {as: Link, to};
 
-export default function ({to, disabled, children, ...props}) {
     return (
-        <DropdownItem disabled={disabled} onClick={clickLink}>
-            <Link to={to} className={disabled ? 'text-secondary' : 'text-dark dropdown-link'} {...props}>
-                {children}
-            </Link>
-        </DropdownItem>
+        <CDropdownItem
+            {...linkProps}
+            disabled={disabled}
+            tabIndex={disabled ? -1 : undefined}
+            onClick={disabled ? e => e.preventDefault() : undefined}
+            {...props}
+        >
+            {children}
+        </CDropdownItem>
     );
 }

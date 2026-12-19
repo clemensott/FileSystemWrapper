@@ -1,5 +1,15 @@
 import React, {forwardRef, useImperativeHandle, useRef, useState} from 'react'
-import {Button, Modal, ModalHeader, ModalFooter, ModalBody, Form, FormGroup, Label, Input} from 'reactstrap';
+import {
+    CButton,
+    CModal,
+    CModalHeader,
+    CModalFooter,
+    CModalBody,
+    CModalTitle,
+    CForm,
+    CFormLabel,
+    CFormInput
+} from '@coreui/react';
 import formatFileSize from '../../Helpers/formatFileSize';
 import API from '../../Helpers/API';
 import uploadFile from '../../Helpers/uploadFile';
@@ -22,7 +32,7 @@ const modal = forwardRef((props, ref) => {
     const nameInputRef = useRef();
 
     const closeUploadModal = (uploaded = false) => {
-        promise.resolve(uploaded);
+        promise?.resolve(uploaded);
         setPromise(null);
         setSuggestedName('');
     };
@@ -92,31 +102,33 @@ const modal = forwardRef((props, ref) => {
     };
 
     return (
-        <Modal isOpen={!!promise} toggle={cancelUploadModal}>
-            <ModalHeader toggle={cancelUploadModal}>Upload file</ModalHeader>
-            <ModalBody>
-                <Form onSubmit={e => {
+        <CModal visible={!!promise} onClose={cancelUploadModal}>
+            <CModalHeader>
+                <CModalTitle>Upload file</CModalTitle>
+            </CModalHeader>
+            <CModalBody>
+                <CForm onSubmit={e => {
                     e.preventDefault();
                     return submit();
                 }}>
-                    <FormGroup>
-                        <Label>File</Label>
-                        <Input innerRef={fileInputRef} type="file"
-                               className={isFileInvalid ? 'is-invalid' : ''} onChange={onFileChange}/>
-                    </FormGroup>
-                    <FormGroup>
-                        <Label>Name</Label>
-                        <Input innerRef={nameInputRef} type="text" defaultValue={suggestedName}
-                               className={`form-control ${isNameInvalid ? 'is-invalid' : ''}`}
-                               onChange={e => setIsNameInvalid(!e.target.value)}/>
-                    </FormGroup>
-                </Form>
-            </ModalBody>
-            <ModalFooter>
-                <Button color="primary" onClick={submit}>Upload</Button>{' '}
-                <Button color="secondary" onClick={cancelUploadModal}>Cancel</Button>
-            </ModalFooter>
-        </Modal>
+                    <div className="mb-3">
+                        <CFormLabel>File</CFormLabel>
+                        <CFormInput ref={fileInputRef} type="file"
+                                    className={isFileInvalid ? 'is-invalid' : ''} onChange={onFileChange}/>
+                    </div>
+                    <div className="mb-3">
+                        <CFormLabel>Name</CFormLabel>
+                        <CFormInput ref={nameInputRef} type="text" defaultValue={suggestedName}
+                                    className={`form-control ${isNameInvalid ? 'is-invalid' : ''}`}
+                                    onChange={e => setIsNameInvalid(!e.target.value)}/>
+                    </div>
+                </CForm>
+            </CModalBody>
+            <CModalFooter>
+                <CButton color="primary" onClick={submit}>Upload</CButton>{' '}
+                <CButton color="secondary" onClick={cancelUploadModal}>Cancel</CButton>
+            </CModalFooter>
+        </CModal>
     );
 });
 

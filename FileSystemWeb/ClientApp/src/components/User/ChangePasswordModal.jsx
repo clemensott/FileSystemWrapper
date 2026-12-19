@@ -1,5 +1,16 @@
 ﻿import React, {forwardRef, useImperativeHandle, useState} from 'react'
-import {Button, Modal, ModalHeader, ModalFooter, ModalBody, Form, Label, Input, FormGroup, Alert} from 'reactstrap';
+import {
+    CAlert,
+    CButton,
+    CForm,
+    CFormInput,
+    CFormLabel,
+    CModal,
+    CModalBody,
+    CModalFooter,
+    CModalHeader,
+    CModalTitle
+} from '@coreui/react';
 import API from '../../Helpers/API';
 
 const modal = forwardRef((props, ref) => {
@@ -42,19 +53,23 @@ const modal = forwardRef((props, ref) => {
     }));
 
     return (
-        <Modal isOpen={!!promise} toggle={closeChangePasswordModal}>
-            <ModalHeader toggle={closeChangePasswordModal}>Change Password</ModalHeader>
-            <ModalBody>
-                <Alert color="success" isOpen={successAlertVisible} toggle={() => setSuccessAlertVisible(false)}>
+        <CModal visible={!!promise} onClose={closeChangePasswordModal}>
+            <CModalHeader>
+                <CModalTitle>Change Password</CModalTitle>
+            </CModalHeader>
+            <CModalBody>
+                <CAlert color="success" dismissible visible={successAlertVisible}
+                        onClose={() => setSuccessAlertVisible(false)}>
                     Changed password successfully
-                </Alert>
-                <Alert color="danger" isOpen={errorAlertVisible} toggle={() => setErrorAlertVisible(false)}>
+                </CAlert>
+                <CAlert color="danger" dismissible visible={errorAlertVisible}
+                        onClose={() => setErrorAlertVisible(false)}>
                     An error occurred
-                </Alert>
-                <Form onSubmit={changePassword}>
-                    <FormGroup>
-                        <Label>Old password</Label>
-                        <Input
+                </CAlert>
+                <CForm onSubmit={changePassword}>
+                    <div className="mb-3">
+                        <CFormLabel htmlFor="oldPassword">Old password</CFormLabel>
+                        <CFormInput
                             id="oldPassword"
                             name="oldPassword"
                             type="password"
@@ -62,10 +77,10 @@ const modal = forwardRef((props, ref) => {
                             value={oldPassword}
                             onChange={e => setOldPassword(e.target.value)}
                         />
-                    </FormGroup>
-                    <FormGroup>
-                        <Label>New password</Label>
-                        <Input
+                    </div>
+                    <div className="mb-3">
+                        <CFormLabel htmlFor="newPassword">New password</CFormLabel>
+                        <CFormInput
                             id="newPassword"
                             name="newPassword"
                             type="password"
@@ -73,10 +88,10 @@ const modal = forwardRef((props, ref) => {
                             value={newPassword}
                             onChange={e => setNewPassword(e.target.value)}
                         />
-                    </FormGroup>
-                    <FormGroup>
-                        <Label>Repeat new password</Label>
-                        <Input
+                    </div>
+                    <div className="mb-3">
+                        <CFormLabel htmlFor="repeatPassword">Repeat new password</CFormLabel>
+                        <CFormInput
                             id="repeatPassword"
                             name="repeatPassword"
                             type="password"
@@ -84,14 +99,14 @@ const modal = forwardRef((props, ref) => {
                             value={repeatPassword}
                             onChange={e => setRepeatPassword(e.target.value)}
                         />
-                    </FormGroup>
-                </Form>
-            </ModalBody>
-            <ModalFooter>
-                <Button color="secondary" onClick={closeChangePasswordModal}>Cancel</Button>
-                <Button color="danger" onClick={changePassword}>Change Password</Button>
-            </ModalFooter>
-        </Modal>
+                    </div>
+                </CForm>
+            </CModalBody>
+            <CModalFooter>
+                <CButton color="secondary" onClick={closeChangePasswordModal}>Cancel</CButton>
+                <CButton color="danger" onClick={changePassword}>Change Password</CButton>
+            </CModalFooter>
+        </CModal>
     );
 });
 

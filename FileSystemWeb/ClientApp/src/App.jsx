@@ -2,7 +2,7 @@ import React from 'react';
 import {Route, Routes} from 'react-router-dom';
 import Login from './components/Login';
 import NavMenu from './components/NavMenu';
-import {Container} from 'reactstrap';
+import {CContainer} from '@coreui/react';
 import Logout from './components/Logout';
 import FilePage from './components/FilePage';
 import SharesPage from './components/Share/SharesPage';
@@ -28,7 +28,7 @@ function Main() {
     return isLoaded ? (
         <div>
             <NavMenu/>
-            <Container>
+            <CContainer>
                 <Routes>
                     <Route path='/login' element={<Login/>}/>
                     <Route path='/logout' element={<Logout/>}/>
@@ -45,7 +45,7 @@ function Main() {
                         <h3>Please reload page without cache (Ctrl + F5)</h3>
                     }/>
                 </Routes>
-            </Container>
+            </CContainer>
             <DeleteShareItemModal ref={deleteShareItem}/>
             <DeleteFileSystemItemModal ref={deleteFSItemModal}/>
             <OverrideFileModal ref={overrideFileModal}/>

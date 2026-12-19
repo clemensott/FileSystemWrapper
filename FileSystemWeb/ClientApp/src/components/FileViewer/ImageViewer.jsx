@@ -1,7 +1,7 @@
 ﻿import React, {useEffect, useState} from 'react';
 import Loading from '../Loading/Loading';
-import './ImageViewer.css'
 import formatUrl from '../../Helpers/formatUrl';
+import './ImageViewer.css'
 
 export default function ({path, thumbnailBase64, showThumbnail, onError}) {
     const [isLoading, setIsLoading] = useState(false);

@@ -1,5 +1,16 @@
-import React, {forwardRef, useImperativeHandle, useState} from 'react'
-import {Button, Modal, ModalHeader, ModalFooter, ModalBody, Form, FormGroup, Label, Input} from 'reactstrap';
+import React, {forwardRef, useImperativeHandle, useState} from 'react';
+import {
+    CButton,
+    CForm,
+    CFormInput,
+    CFormLabel,
+    CFormSelect,
+    CModal,
+    CModalBody,
+    CModalFooter,
+    CModalHeader,
+    CModalTitle
+} from '@coreui/react';
 import API from '../../Helpers/API';
 import {useGlobalRefs} from '../../contexts/GlobalRefsContext';
 
@@ -14,7 +25,7 @@ const modal = forwardRef((props, ref) => {
     const [roleIds, setRoleIds] = useState([]);
 
     const closeCreateModal = () => {
-        promise.resolve(false);
+        promise?.resolve(false);
         setPromise(null);
     };
 
@@ -61,32 +72,36 @@ const modal = forwardRef((props, ref) => {
     }
 
     return (
-        <Modal isOpen={!!promise} toggle={closeCreateModal}>
-            <ModalHeader toggle={closeCreateModal}>Create user</ModalHeader>
-            <ModalBody>
-                <Form>
-                    <FormGroup>
-                        <Label>Username</Label>
-                        <Input
+        <CModal visible={!!promise} onClose={closeCreateModal}>
+            <CModalHeader>
+                <CModalTitle>Create user</CModalTitle>
+            </CModalHeader>
+            <CModalBody>
+                <CForm>
+                    <div className="mb-3">
+                        <CFormLabel htmlFor="username">Username</CFormLabel>
+                        <CFormInput
+                            id="username"
                             type="text"
                             invalid={isUsernameInvalid}
                             value={username}
                             onChange={e => setUsername(e.target.value)}
                         />
-                    </FormGroup>
-                    <FormGroup>
-                        <Label>Password</Label>
-                        <Input
+                    </div>
+                    <div className="mb-3">
+                        <CFormLabel htmlFor="password">Password</CFormLabel>
+                        <CFormInput
+                            id="password"
                             type="password"
                             invalid={isPasswordInvalid}
                             value={password}
                             onChange={e => setPassword(e.target.value)}
                         />
-                    </FormGroup>
-                    <FormGroup>
-                        <Label>Roles</Label>
-                        <Input
-                            type="select"
+                    </div>
+                    <div className="mb-3">
+                        <CFormLabel htmlFor="roles">Roles</CFormLabel>
+                        <CFormSelect
+                            id="roles"
                             multiple
                             value={roleIds}
                             onChange={e => {
@@ -94,15 +109,15 @@ const modal = forwardRef((props, ref) => {
                             }}
                         >
                             {roles.map((role) => (<option key={role.id} value={role.id}>{role.name}</option>))}
-                        </Input>
-                    </FormGroup>
-                </Form>
-            </ModalBody>
-            <ModalFooter>
-                <Button color="primary" onClick={handleSubmit}>Create</Button>{' '}
-                <Button color="secondary" onClick={closeCreateModal}>Cancel</Button>
-            </ModalFooter>
-        </Modal>
+                        </CFormSelect>
+                    </div>
+                </CForm>
+            </CModalBody>
+            <CModalFooter>
+                <CButton color="primary" onClick={handleSubmit}>Create</CButton>
+                <CButton color="secondary" onClick={closeCreateModal}>Cancel</CButton>
+            </CModalFooter>
+        </CModal>
     );
 });
 

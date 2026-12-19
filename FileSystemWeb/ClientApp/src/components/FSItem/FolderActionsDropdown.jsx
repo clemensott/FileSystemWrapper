@@ -1,5 +1,5 @@
-﻿import React, {useState} from 'react';
-import {Dropdown, DropdownToggle, DropdownMenu, DropdownItem,} from 'reactstrap';
+﻿import React from 'react';
+import {CDropdown, CDropdownDivider, CDropdownItem, CDropdownMenu, CDropdownToggle} from '@coreui/react';
 import DropdownLinkItem from './DropdownLinkItem';
 import {useAuth} from '../../contexts/AuthContext';
 import formatUrl from "../../Helpers/formatUrl";
@@ -13,21 +13,18 @@ export default function ({folder, title, onDelete}) {
 
     const downloadZipLink = formatUrl({ resource: '/api/folders/zip', path: folder.path });
 
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const toggleDropdown = () => setDropdownOpen(prevState => !prevState);
-
     return (
-        <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown}>
-            <DropdownToggle caret>
+        <CDropdown alignment="end">
+            <CDropdownToggle color="secondary">
                 {title || ''}
-            </DropdownToggle>
-            <DropdownMenu end>
-                <DropdownLinkItem disabled={!folder.permission.read} to={downloadZipLink}
+            </CDropdownToggle>
+            <CDropdownMenu>
+                <DropdownLinkItem disabled={!folder.permission.read} href={downloadZipLink}
                                   download={folder.name} target="_blank" rel="noopener noreferrer">
                     <i className="me-2 fa-solid fa-file-zipper"></i>
                     Download ZIP
                 </DropdownLinkItem>
-                <DropdownItem divider />
+                <CDropdownDivider />
                 {user ? (
                     <DropdownLinkItem disabled={!folder.permission.info} to={shareFolderLink}>
                         <i className="me-2 fas fa-share"/>
@@ -35,13 +32,13 @@ export default function ({folder, title, onDelete}) {
                     </DropdownLinkItem>
                 ) : null}
                 {onDelete ? (
-                    <DropdownItem disabled={!folder.permission.write || !folder.deletable}
-                                  onClick={() => onDelete(folder)}>
+                    <CDropdownItem as="button" disabled={!folder.permission.write || !folder.deletable}
+                                   onClick={() => onDelete(folder)}>
                         <i className="me-2 fas fa-trash"/>
                         Delete
-                    </DropdownItem>
+                    </CDropdownItem>
                 ) : null}
-            </DropdownMenu>
-        </Dropdown>
+            </CDropdownMenu>
+        </CDropdown>
     );
 }

@@ -1,6 +1,14 @@
 import React, {useState} from 'react';
-import {Collapse, Navbar, NavbarBrand, NavbarToggler, NavItem, NavLink} from 'reactstrap';
-import {NavLink as RRNavLink} from 'react-router-dom';
+import {
+    CCollapse,
+    CNavbar,
+    CNavbarBrand,
+    CNavbarNav,
+    CNavbarToggler,
+    CNavItem,
+    CNavLink
+} from '@coreui/react';
+import {NavLink} from 'react-router-dom';
 import {roles} from '../constants';
 import {useAuth} from '../contexts/AuthContext';
 import './NavMenu.css';
@@ -16,34 +24,33 @@ export default function () {
 
     return (
         <header>
-            <Navbar className="navbar-expand-sm navbar-toggleable-sm ng-white border-bottom box-shadow mb-3"
-                    container="sm" light>
-                <NavbarBrand tag={RRNavLink} to="/">Home</NavbarBrand>
-                <NavbarToggler onClick={toggleCollapsed} className="me-2"/>
-                <Collapse className="d-sm-inline-flex flex-sm-row-reverse" isOpen={!collapsed}
-                          navbar>
-                    <ul className="navbar-nav flex-grow">
+            <CNavbar expand="sm" container="sm" colorScheme="light"
+                     className="bg-white border-bottom box-shadow mb-3">
+                <CNavbarBrand as={NavLink} to="/">Home</CNavbarBrand>
+                <CNavbarToggler onClick={toggleCollapsed} className="me-2"/>
+                <CCollapse className="navbar-collapse d-sm-inline-flex flex-sm-row-reverse" visible={!collapsed}>
+                    <CNavbarNav>
                         {user ? (
-                            <NavItem>
-                                <NavLink tag={RRNavLink} className="text-dark" to="/user">User</NavLink>
-                            </NavItem>
+                            <CNavItem>
+                                <CNavLink as={NavLink} className="text-dark" to="/user">User</CNavLink>
+                            </CNavItem>
                         ) : null}
                         {user && user.roles.includes(roles.USER_MANAGER) ? (
-                            <NavItem>
-                                <NavLink tag={RRNavLink} className="text-dark" to="/users">Users</NavLink>
-                            </NavItem>
+                            <CNavItem>
+                                <CNavLink as={NavLink} className="text-dark" to="/users">Users</CNavLink>
+                            </CNavItem>
                         ) : null}
                         {user && user.roles.includes(roles.SHARE_MANAGER) ? (
-                            <NavItem>
-                                <NavLink tag={RRNavLink} className="text-dark" to="/share">Shares</NavLink>
-                            </NavItem>
+                            <CNavItem>
+                                <CNavLink as={NavLink} className="text-dark" to="/share">Shares</CNavLink>
+                            </CNavItem>
                         ) : null}
-                        <NavItem>
-                            <NavLink tag={RRNavLink} className="text-dark" to={authUrl}>{authTitle}</NavLink>
-                        </NavItem>
-                    </ul>
-                </Collapse>
-            </Navbar>
+                        <CNavItem>
+                            <CNavLink as={NavLink} className="text-dark" to={authUrl}>{authTitle}</CNavLink>
+                        </CNavItem>
+                    </CNavbarNav>
+                </CCollapse>
+            </CNavbar>
         </header>
     );
 }

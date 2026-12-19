@@ -1,5 +1,5 @@
 ﻿import React, {useRef, useState, useEffect} from 'react';
-import {Button, Form, FormGroup, Input, Label} from 'reactstrap';
+import {CButton, CForm, CFormCheck, CFormInput, CFormLabel, CFormSelect} from '@coreui/react';
 import './ShareFileSystemItemForm.css'
 
 const invalidUserId = 'invalid';
@@ -41,7 +41,7 @@ const expiresOptions = [
         label: '1 Month',
         getDate() {
             const now = Date.now();
-            return new Date(now + 30 * 7 * 24 * 60 * 60 * 1000);
+            return new Date(now + 30 * 24 * 60 * 60 * 1000);
         },
     },
     {
@@ -49,7 +49,7 @@ const expiresOptions = [
         label: '1 year',
         getDate() {
             const now = Date.now();
-            return new Date(now + 365 * 7 * 24 * 60 * 60 * 1000);
+            return new Date(now + 365 * 24 * 60 * 60 * 1000);
         },
     },
 ];
@@ -84,7 +84,7 @@ export default function ({
                          }) {
     const [isFileNameInvalid, setIsFileNameInvalid] = useState(false);
     const [isUserSelectInvalid, setIsUserSelectInvalid] = useState(false);
-    const [userId, setUserId] = useState(undefined);
+    const [userId, setUserId] = useState('');
     const [expireOptionValue, setExpireOptionValue] = useState(defaultExpiresAt || '');
 
     useEffect(() => {
@@ -149,33 +149,31 @@ export default function ({
         <div>
             <h2>{isEdit ? 'Edit' : ''} Share {isFile ? 'File' : 'Folder'}:</h2>
             <h4>{item.name}</h4>
-            <Form>
-                <FormGroup>
-                    <Label for="name">File name</Label>
-                    <Input innerRef={nameRef} type="text" name="name" placeholder="File name"
-                           defaultValue={defaultName || item.name}
-                           invalid={isFileNameInvalid} onChange={e => setIsFileNameInvalid(!e.target.value)}/>
-                </FormGroup>
+            <CForm>
+                <div className="mb-3">
+                    <CFormLabel htmlFor="name">File name</CFormLabel>
+                    <CFormInput ref={nameRef} id="name" type="text" name="name" placeholder="File name"
+                                defaultValue={defaultName || item.name}
+                                invalid={isFileNameInvalid} onChange={e => setIsFileNameInvalid(!e.target.value)}/>
+                </div>
 
-                <FormGroup>
-                    <Label for="userId">User</Label>
-                    <Input innerRef={userIdRef} type="select" name="select" invalid={isUserSelectInvalid}
-                           value={userId}
-                           onChange={e => {
-                               setUserId(e.target.value);
-                               setIsUserSelectInvalid(e.target.value === invalidUserId);
-                           }}>
+                <div className="mb-3">
+                    <CFormLabel htmlFor="userId">User</CFormLabel>
+                    <CFormSelect ref={userIdRef} id="userId" name="userId" invalid={isUserSelectInvalid}
+                                 value={userId}
+                                 onChange={e => {
+                                     setUserId(e.target.value);
+                                     setIsUserSelectInvalid(e.target.value === invalidUserId);
+                                 }}>
                         {userOptions}
-                    </Input>
-                </FormGroup>
+                    </CFormSelect>
+                </div>
 
-                <FormGroup>
-                    <Label>Expires</Label>
-                    <Input type="select" name="select"
-                           value={expireOptionValue}
-                           onChange={e => {
-                               setExpireOptionValue(e.target.value);
-                           }}>
+                <div className="mb-3">
+                    <CFormLabel htmlFor="expires">Expires</CFormLabel>
+                    <CFormSelect id="expires" name="expires"
+                                 value={expireOptionValue}
+                                 onChange={e => setExpireOptionValue(e.target.value)}>
                         {expiresOptions.map(renderExpiresOption)}
                         {defaultExpiresAt ? (
                             <option value={defaultExpiresAt}>{new Date(`${defaultExpiresAt}Z`).toLocaleString('de-DE', {
@@ -187,61 +185,43 @@ export default function ({
                                 minute: '2-digit',
                                 second: '2-digit',
                             })}</option>
-                        ): null}
-                    </Input>
-                </FormGroup>
+                        ) : null}
+                    </CFormSelect>
+                </div>
 
-                <FormGroup>
-                    <Label for="permission">Permission</Label>
+                <div className="mb-3">
+                    <CFormLabel as="div">Permission</CFormLabel>
                     <div>
-                        <FormGroup check inline>
-                            <Input innerRef={permissionInfoRef} type="checkbox" id="permission-info"
-                                   defaultChecked={true} disabled/>
-                            <Label for="permission-info" check>info</Label>
-                        </FormGroup>
-                        <FormGroup className={isFile ? 'd-none' : ''} check inline>
-                            <Input innerRef={permissionListRef} type="checkbox" id="permission-list"
-                                   defaultChecked={isEdit && item.permission.list} disabled={isEdit}/>
-                            <Label for="permission-list" check>list</Label>
-                        </FormGroup>
-                        <FormGroup check inline>
-                            <Input innerRef={permissionHashRef} type="checkbox" id="permission-hash"
-                                   defaultChecked={isEdit && item.permission.hash} disabled={isEdit}/>
-                            <Label for="permission-hash" check>hash</Label>
-                        </FormGroup>
-                        <FormGroup check inline>
-                            <Input innerRef={permissionReadRef} type="checkbox" id="permission-read"
-                                   defaultChecked={isEdit && item.permission.read} disabled={isEdit}/>
-                            <Label for="permission-read" check>read</Label>
-                        </FormGroup>
-                        <FormGroup check inline>
-                            <Input innerRef={permissionWriteRef} type="checkbox" id="permission-write"
-                                   disabled={isEdit} defaultChecked={isEdit && item.permission.write}/>
-                            <Label for="permission-write" check>write</Label>
-                        </FormGroup>
+                        <CFormCheck ref={permissionInfoRef} inline type="checkbox" id="permission-info"
+                                    label="info" defaultChecked={true} disabled/>
+                        <CFormCheck ref={permissionListRef} inline type="checkbox" id="permission-list"
+                                    className={isFile ? 'd-none' : ''}
+                                    label="list" defaultChecked={isEdit && item.permission.list} disabled={isEdit}/>
+                        <CFormCheck ref={permissionHashRef} inline type="checkbox" id="permission-hash"
+                                    label="hash" defaultChecked={isEdit && item.permission.hash} disabled={isEdit}/>
+                        <CFormCheck ref={permissionReadRef} inline type="checkbox" id="permission-read"
+                                    label="read" defaultChecked={isEdit && item.permission.read} disabled={isEdit}/>
+                        <CFormCheck ref={permissionWriteRef} inline type="checkbox" id="permission-write"
+                                    label="write" defaultChecked={isEdit && item.permission.write} disabled={isEdit}/>
                     </div>
-                </FormGroup>
+                </div>
 
-                <FormGroup>
-                    <Label for="visibility">Visibility</Label>
+                <div className="mb-3">
+                    <CFormLabel as="div">Visibility</CFormLabel>
                     <div>
-                        <FormGroup check inline>
-                            <Input type="radio" id="is-link" name="is-listed"
-                                   defaultChecked={defaultIsListed !== undefined ? !defaultIsListed : true}/>
-                            <Label for="is-link" check>Link only</Label>
-                        </FormGroup>
-                        <FormGroup check inline>
-                            <Input innerRef={isListedRef} type="radio" id="is-listed" name="is-listed"
-                                   defaultChecked={defaultIsListed !== undefined ? defaultIsListed : false}/>
-                            <Label for="is-listed" check>Listed</Label>
-                        </FormGroup>
+                        <CFormCheck inline type="radio" id="is-link" name="is-listed"
+                                    label="Link only"
+                                    defaultChecked={defaultIsListed !== undefined ? !defaultIsListed : true}/>
+                        <CFormCheck ref={isListedRef} inline type="radio" id="is-listed" name="is-listed"
+                                    label="Listed"
+                                    defaultChecked={defaultIsListed !== undefined ? defaultIsListed : false}/>
                     </div>
-                </FormGroup>
+                </div>
 
-                <Button className="mt-2" type="button" onClick={() => submit()}>
+                <CButton className="mt-2" type="button" color="primary" onClick={() => submit()}>
                     {isEdit ? 'Save' : 'Share'}
-                </Button>
-            </Form>
+                </CButton>
+            </CForm>
         </div>
     );
 }

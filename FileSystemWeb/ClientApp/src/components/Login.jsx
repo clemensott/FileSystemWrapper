@@ -1,7 +1,7 @@
 ﻿import React, {useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import API from '../Helpers/API';
-import {Alert, Button, Form, FormGroup, Input, Label} from 'reactstrap';
+import {CAlert, CButton, CForm, CFormInput, CFormLabel} from '@coreui/react';
 import {setDocumentTitle} from '../Helpers/setDocumentTitle';
 import {useAuth} from '../contexts/AuthContext';
 import {useGlobalRefs} from '../contexts/GlobalRefsContext';
@@ -58,35 +58,39 @@ export default function () {
 
     return (
         <div>
-            <Form onSubmit={e => {
+            <CForm onSubmit={e => {
                 e.preventDefault();
                 return submit();
             }}>
-                <FormGroup>
-                    <Label>Username</Label>
-                    <Input
+                <div className="mb-3">
+                    <CFormLabel htmlFor="login-username">Username</CFormLabel>
+                    <CFormInput
+                        id="login-username"
                         type="text"
                         invalid={isUsernameInvalid}
                         value={username}
                         onChange={e => setUsername(e.target.value)}
                     />
-                </FormGroup>
-                <FormGroup>
-                    <Label>Password</Label>
-                    <Input
+                </div>
+                <div className="mb-3">
+                    <CFormLabel htmlFor="login-password">Password</CFormLabel>
+                    <CFormInput
+                        id="login-password"
                         type="password"
                         invalid={isPasswordInvalid}
                         value={password}
                         onChange={e => setPassword(e.target.value)}
                     />
-                </FormGroup>
+                </div>
 
-                <Alert color="danger" isOpen={!!error} toggle={() => setError(null)}>{error}</Alert>
+                <CAlert color="danger" dismissible visible={!!error} onClose={() => setError(null)}>
+                    {error}
+                </CAlert>
 
                 <div>
-                    <Button color="primary" type="submit">Login</Button>
+                    <CButton color="primary" type="submit">Login</CButton>
                 </div>
-            </Form>
+            </CForm>
         </div>
     );
 }

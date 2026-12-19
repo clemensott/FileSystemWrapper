@@ -1,9 +1,9 @@
 import React, {useEffect, useRef} from 'react';
-import {Button, Table} from 'reactstrap';
 import API from '../../Helpers/API';
 import DeleteUserModal from './DeleteUserModal';
 import CreateUserModal from './CreateUserModal';
 import {useGlobalRefs} from '../../contexts/GlobalRefsContext';
+import {CButton, CTable} from '@coreui/react';
 import './UsersPage.css'
 
 export default function () {
@@ -72,12 +72,12 @@ export default function () {
                     </React.Fragment>
                 ))}</td>
                 <td>
-                    <Button color="warning" className="mb-2 me-2">
+                    <CButton color="warning" className="mb-2 me-2">
                         <i className="fas fa-edit"/>
-                    </Button>
-                    <Button color="danger" className="mb-2 me-2" onClick={() => handleDeleteUser(user)}>
+                    </CButton>
+                    <CButton color="danger" className="mb-2 me-2" onClick={() => handleDeleteUser(user)}>
                         <i className="fas fa-trash"/>
-                    </Button>
+                    </CButton>
                 </td>
             </tr>
         )
@@ -89,9 +89,9 @@ export default function () {
             <DeleteUserModal ref={deleteUserModal}/>
 
             <div id="users-page-actions" className="float-end m-2">
-                <Button color="primary" className="me-2" onClick={handleCreateUser}>
+                <CButton color="primary" className="me-2" onClick={handleCreateUser}>
                     <i className="fas fa-add"/>
-                </Button>
+                </CButton>
                 <div className="m-2" onClick={() => loadUsers()}>
                     <i className="folder-viewer-head-update-icon fa fa-retweet fa-2x"/>
                 </div>
@@ -101,7 +101,7 @@ export default function () {
 
             <div>
                 {users ? (
-                    <Table striped>
+                    <CTable striped>
                         <thead>
                         <tr>
                             <th>Name</th>
@@ -112,7 +112,7 @@ export default function () {
                         <tbody>
                         {users.map(renderUser)}
                         </tbody>
-                    </Table>
+                    </CTable>
                 ) : (
                     <div>Loading users...</div>
                 )}

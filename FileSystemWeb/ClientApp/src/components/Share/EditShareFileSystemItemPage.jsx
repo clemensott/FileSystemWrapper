@@ -1,6 +1,6 @@
 ﻿import React, {useState, useEffect} from 'react';
 import {useParams, useNavigate} from 'react-router-dom';
-import {Button} from 'reactstrap';
+import {CButton} from '@coreui/react'
 import ShareFileSystemItemForm from './ShareFileSystemItemForm';
 import Loading from '../Loading/Loading';
 import useDeleteShareItem from '../../Helpers/useDeleteShareItem';
@@ -109,10 +109,10 @@ export default function () {
             <ShareFileSystemItemForm item={shareItem} isFile={shareItem.isFile} users={users}
                                      isEdit={true} defaultValues={shareItem} onSubmit={submit}/>
 
-            <Button color="danger" className="float-end"
-                    onClick={() => deleteShareItem(shareItem, () => navigate('/'))}>
+            <CButton color="danger" className="float-end"
+                     onClick={() => deleteShareItem(shareItem, () => navigate('/'))}>
                 Delete
-            </Button>
+            </CButton>
         </div>
     ) : (
         <div className="center">

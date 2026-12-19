@@ -1,5 +1,5 @@
 ﻿import React, {forwardRef, useImperativeHandle, useState} from 'react'
-import {Modal, ModalBody} from 'reactstrap';
+import {CModal, CModalBody} from '@coreui/react';
 import Loading from '../Loading/Loading';
 
 const modal = forwardRef((props, ref) => {
@@ -11,14 +11,14 @@ const modal = forwardRef((props, ref) => {
     }));
 
     return (
-        <Modal isOpen={modalOpen}>
-            <ModalBody>
-                <div className="d-flex justify-content-center align-items-center" 
+        <CModal visible={modalOpen}>
+            <CModalBody>
+                <div className="d-flex justify-content-center align-items-center"
                      style={{height: '300px'}}>
                     <Loading/>
                 </div>
-            </ModalBody>
-        </Modal>
+            </CModalBody>
+        </CModal>
     );
 });
 
