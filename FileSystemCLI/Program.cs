@@ -146,11 +146,12 @@ sealed class Program
 
     private static async Task DoSingleCompleteSyncs(bool isTestRun, SyncPairsModel syncPairs, Api api)
     {
-        await api.Ensure();
+        CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
 
         SyncPairHandler? handler = null;
         Console.CancelKeyPress += (_, e) =>
         {
+            cancellationTokenSource.Cancel();
             SyncPairHandler? currentHandler = handler;
             if (currentHandler is null || currentHandler.IsCancelled) return;
 
@@ -158,6 +159,8 @@ sealed class Program
             currentHandler.Cancel();
             e.Cancel = true;
         };
+
+        await api.EnsureLoop(cancellationTokenSource.Token);
 
         foreach (SyncPairModel syncPair in syncPairs.Pairs)
         {

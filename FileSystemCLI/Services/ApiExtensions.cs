@@ -8,36 +8,62 @@ public static class ApiExtensions
     const long BIG_FILE_SIZE = 30 * 1024 * 1024; // 30 MB
     const long BIG_FILE_CHUNCK_SIZE = 5 * 1024 * 1024; // 5 MB
 
-    private static readonly SemaphoreSlim ensureSem = new SemaphoreSlim(1,1);
-    public static async Task Ensure(this Api api)
+    private static readonly SemaphoreSlim ensureSem = new SemaphoreSlim(1, 1);
+
+    public static async Task Ensure(this Api api, CancellationToken cancellationToken)
     {
         try
         {
-            await ensureSem.WaitAsync();
+            await ensureSem.WaitAsync(cancellationToken);
             if (!await api.Ping())
             {
                 Console.WriteLine($"Could not reach server: {api.BaseUrl}");
-                return;
+                throw new Exception("Could not reach server");
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (!await api.IsAuthorized() && !await api.Login())
             {
                 Console.WriteLine($"Could not login at server: {api.BaseUrl}");
-                return;
+                throw new Exception("Could not login at server");
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (!await api.IsAuthorized())
             {
                 Console.WriteLine($"Could authenticate at server: {api.BaseUrl}");
-                return;
+                throw new Exception("Could not authenticate at server");
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (api.Config == null) await api.LoadConfig();
         }
         finally
         {
             ensureSem.Release();
         }
+    }
+
+    public static async Task EnsureLoop(this Api api, CancellationToken cancellationToken, int tries = 10,
+        int timeout = 1000)
+    {
+        Exception? lastException = null;
+        for (int i = 0; i < tries; i++)
+        {
+            try
+            {
+                await Ensure(api, cancellationToken);
+                return;
+            }
+            catch (Exception e)
+            {
+                lastException = e;
+            }
+
+            await Task.Delay(timeout, cancellationToken);
+        }
+
+        throw new Exception("Could not ensure server connection", lastException);
     }
 
     public static async Task UploadFile(this Api api, string serverFilePath, string localFilePath)
