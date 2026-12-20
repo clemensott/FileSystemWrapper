@@ -80,7 +80,7 @@ namespace FileSystemWeb.Controllers
             if (!file.Permission.Read) throw new ForbiddenException("No read permission.", 9039);
             if (!System.IO.File.Exists(file.PhysicalPath)) throw new NotFoundException("File not found.", 9040);
             
-            using Image thumb = Image.Thumbnail(file.PhysicalPath, 1000, size: Enums.Size.Down);
+            using Image thumb = Image.Thumbnail(file.PhysicalPath, width, size: Enums.Size.Down);
             byte[] bytes = thumb.WriteToBuffer(".jpg[Q=80]");
             return File(bytes, "image/jpeg");
         }
