@@ -1,152 +1,233 @@
+using FileSystemCommon.Api;
 using FileSystemCommon.Models.FileSystem.Files.Change;
 using FileSystemCommon.Models.FileSystem.Folders.Change;
 
-namespace FileSystemCLI.Services;
-
-public static class ApiExtensions
+namespace FileSystemCLI.Services
 {
-    const long BIG_FILE_SIZE = 30 * 1024 * 1024; // 30 MB
-    const long BIG_FILE_CHUNCK_SIZE = 5 * 1024 * 1024; // 5 MB
-
-    private static readonly SemaphoreSlim ensureSem = new SemaphoreSlim(1, 1);
-
-    public static async Task Ensure(this Api api, CancellationToken cancellationToken)
+    public static class ApiExtensions
     {
-        try
-        {
-            await ensureSem.WaitAsync(cancellationToken);
-            if (!await api.Ping())
-            {
-                Console.WriteLine($"Could not reach server: {api.BaseUrl}");
-                throw new Exception("Could not reach server");
-            }
+        private const long BIG_FILE_SIZE = 30 * 1024 * 1024; // 30 MB
+        private const int BIG_FILE_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
 
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!await api.IsAuthorized() && !await api.Login())
-            {
-                Console.WriteLine($"Could not login at server: {api.BaseUrl}");
-                throw new Exception("Could not login at server");
-            }
+        private static readonly SemaphoreSlim ensureSem = new SemaphoreSlim(1, 1);
 
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!await api.IsAuthorized())
-            {
-                Console.WriteLine($"Could authenticate at server: {api.BaseUrl}");
-                throw new Exception("Could not authenticate at server");
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-            if (api.Config == null) await api.LoadConfig();
-        }
-        finally
-        {
-            ensureSem.Release();
-        }
-    }
-
-    public static async Task EnsureLoop(this Api api, CancellationToken cancellationToken, int tries = 10,
-        int timeout = 1000)
-    {
-        Exception? lastException = null;
-        for (int i = 0; i < tries; i++)
+        /// <summary>true, wenn der Server erreichbar ist und korrekt auf Ping antwortet.</summary>
+        public static async Task<bool> TryPingAsync(this IApi api, CancellationToken ct = default)
         {
             try
             {
-                await Ensure(api, cancellationToken);
-                return;
+                return IsSuccessText(await api.Ping.PingAsync(ct).ConfigureAwait(false));
             }
-            catch (Exception e)
+            catch (Exception e) when (!(e is OperationCanceledException))
             {
-                lastException = e;
+                System.Diagnostics.Debug.WriteLine(e);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// true, wenn der Cookie gültig ist. Eine Fehlerantwort des Servers (z.B. 401) zählt als
+        /// "nicht angemeldet", Verbindungsfehler werden weitergereicht.
+        /// </summary>
+        public static async Task<bool> IsAuthorizedAsync(this IApi api, CancellationToken ct = default)
+        {
+            try
+            {
+                return IsSuccessText(await api.Ping.PingAuthAsync(ct).ConfigureAwait(false));
+            }
+            catch (ApiException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Prüft Erreichbarkeit, meldet bei Bedarf an und liefert die Server-Konfiguration.</summary>
+        public static async Task EnsureAsync(this IApi api, CancellationToken ct = default)
+        {
+            await ensureSem.WaitAsync(ct).ConfigureAwait(false);
+
+            try
+            {
+                if (!await api.TryPingAsync(ct).ConfigureAwait(false))
+                {
+                    Console.WriteLine($"Could not reach server: {api.BaseUrl}");
+                    throw new Exception("Could not reach server");
+                }
+
+                ct.ThrowIfCancellationRequested();
+                if (!await api.IsAuthorizedAsync(ct).ConfigureAwait(false))
+                {
+                    try
+                    {
+                        await api.LoginAsync(false, ct).ConfigureAwait(false);
+                    }
+                    catch (Exception e) when (!(e is OperationCanceledException))
+                    {
+                        Console.WriteLine($"Could not login at server: {api.BaseUrl}");
+                        throw new Exception("Could not login at server", e);
+                    }
+                }
+
+                ct.ThrowIfCancellationRequested();
+                if (!await api.IsAuthorizedAsync(ct).ConfigureAwait(false))
+                {
+                    Console.WriteLine($"Could not authenticate at server: {api.BaseUrl}");
+                    throw new Exception("Could not authenticate at server");
+                }
+
+                ct.ThrowIfCancellationRequested();
+            }
+            finally
+            {
+                ensureSem.Release();
+            }
+        }
+
+        public static async Task EnsureLoopAsync(this IApi api, CancellationToken ct = default, int tries = 10,
+            int timeout = 1000)
+        {
+            Exception lastException = null;
+
+            for (int i = 0; i < tries; i++)
+            {
+                try
+                {
+                    await api.EnsureAsync(ct).ConfigureAwait(false);
+                    return;
+                }
+                catch (Exception e) when (!(e is OperationCanceledException))
+                {
+                    lastException = e;
+                }
+
+                await Task.Delay(timeout, ct).ConfigureAwait(false);
             }
 
-            await Task.Delay(timeout, cancellationToken);
+            throw new Exception("Could not ensure server connection", lastException);
         }
 
-        throw new Exception("Could not ensure server connection", lastException);
-    }
-
-    public static async Task UploadFile(this Api api, string serverFilePath, string localFilePath)
-    {
-        FileInfo fileInfo = new FileInfo(localFilePath);
-        if (fileInfo.Length <= BIG_FILE_SIZE)
+        /// <summary>Kleine Dateien in einem Request, große Dateien in Chunks (BigFile).</summary>
+        public static async Task UploadFileAsync(this IApi api, string serverFilePath, string localFilePath,
+            IProgress<long> progress = null, CancellationToken ct = default)
         {
-            await using Stream readStream = File.OpenRead(localFilePath);
-            if (!await api.UploadFile(serverFilePath, readStream)) throw new Exception("Upload file upload failed");
-            return;
+            FileInfo fileInfo = new FileInfo(localFilePath);
+            IStreamSource source = StreamSource.FromFile(localFilePath);
+
+            if (fileInfo.Length <= BIG_FILE_SIZE)
+            {
+                await api.Files.WriteAsync(serverFilePath, source, progress, ct).ConfigureAwait(false);
+            }
+            else
+            {
+                await api.BigFile.UploadAsync(serverFilePath, source, BIG_FILE_CHUNK_SIZE, progress, ct)
+                    .ConfigureAwait(false);
+            }
         }
 
-        string? uploadUuid = null;
-        try
+        /// <summary>
+        /// Lädt in eine temporäre .part-Datei und ersetzt erst bei Erfolg die Zieldatei. Ein Abbruch
+        /// hinterlässt keine halbe Datei und überschreibt keine vorhandene.
+        /// </summary>
+        public static async Task DownloadFileAsync(this IApi api, string serverFilePath, string localFilePath,
+            IProgress<long> progress = null, CancellationToken ct = default)
         {
-            uploadUuid = await api.StartBigFileUpload(serverFilePath);
+            string tempPath = localFilePath + ".part";
 
-            await using Stream readStream = File.OpenRead(localFilePath);
+            try
+            {
+                await api.Files.DownloadAsync(serverFilePath, StreamTarget.FromFile(tempPath), progress, ct)
+                    .ConfigureAwait(false);
+
+                if (File.Exists(localFilePath)) File.Delete(localFilePath);
+                File.Move(tempPath, localFilePath);
+            }
+            catch
+            {
+                try
+                {
+                    if (File.Exists(tempPath)) File.Delete(tempPath);
+                }
+                catch
+                {
+                    // Aufräumen ist Best-Effort, die ursprüngliche Exception zählt.
+                }
+
+                throw;
+            }
+        }
+
+        /// <summary>Alle Datei-Änderungen seit <paramref name="since"/>, Seite für Seite per Callback.</summary>
+        public static async Task GetAllFileChangesAsync(this IApi api, string serverFolderPath, DateTime since,
+            Func<FileChangeInfo, Task> onItemFunc, int pageSize = 1000, CancellationToken ct = default)
+        {
+            int page = 0;
 
             while (true)
             {
-                using MemoryStream memoryStream = new MemoryStream();
+                FileChangeResult result = await api.Folders
+                    .GetFileChangesAsync(serverFolderPath, since, page, pageSize, ct).ConfigureAwait(false);
 
-                byte[] buffer = new byte[BIG_FILE_CHUNCK_SIZE];
-                int bytesRead = await readStream.ReadAsync(buffer, 0, buffer.Length);
+                foreach (FileChangeInfo change in result.Changes)
+                {
+                    await onItemFunc(change).ConfigureAwait(false);
+                }
 
-                memoryStream.Write(buffer, 0, bytesRead);
-
-                // Jump to start to be readable
-                memoryStream.Seek(0, SeekOrigin.Begin);
-
-                System.Diagnostics.Debug.WriteLine($"Upload big file3: {bytesRead}");
-                if (bytesRead == 0) break;
-
-                if (!await api.AppendBigFileUpload(uploadUuid, memoryStream))
-                    throw new Exception("Append big file upload failed");
+                if (!result.HasMore) break;
+                page++;
             }
-
-
-            if (!await api.FinishBigFileUpload(uploadUuid)) throw new Exception("Finish big file upload failed");
-            uploadUuid = null;
         }
-        finally
+
+        public static async Task<List<FileChangeInfo>> GetAllFileChangesAsync(this IApi api,
+            string serverFolderPath, DateTime since, int pageSize = 1000, CancellationToken ct = default)
         {
-            if (uploadUuid != null) api.CancelBigFileUpload(uploadUuid);
+            List<FileChangeInfo> changes = new List<FileChangeInfo>();
+            await api.GetAllFileChangesAsync(serverFolderPath, since, change =>
+            {
+                changes.Add(change);
+                return Task.CompletedTask;
+            }, pageSize, ct).ConfigureAwait(false);
+
+            return changes;
         }
-    }
 
-    public static async Task<List<FileChangeInfo>> GetAllFileChanges(this Api api, string serverFolderPath,
-        DateTime since)
-    {
-        int page = 0;
-        int pageSize = 1000;
-        List<FileChangeInfo> changes = new List<FileChangeInfo>();
-
-        while (true)
+        /// <summary>Alle Ordner-Änderungen seit <paramref name="since"/>, Seite für Seite per Callback.</summary>
+        public static async Task GetAllFolderChangesAsync(this IApi api, string serverFolderPath, DateTime since,
+            Func<FolderChangeInfo, Task> onItemFunc, int pageSize = 1000, CancellationToken ct = default)
         {
-            FileChangeResult result = await api.GetFileChanges(serverFolderPath, since, page, pageSize);
-            changes.AddRange(result.Changes);
+            int page = 0;
 
-            if (!result.HasMore) break;
-            page++;
+            while (true)
+            {
+                FolderChangeResult result = await api.Folders
+                    .GetFolderChangesAsync(serverFolderPath, since, page, pageSize, ct).ConfigureAwait(false);
+
+                foreach (FolderChangeInfo change in result.Changes)
+                {
+                    await onItemFunc(change).ConfigureAwait(false);
+                }
+
+                if (!result.HasMore) break;
+                page++;
+            }
         }
 
-        return changes;
-    }
-
-    public static async Task<List<FolderChangeInfo>> GetAllFolderChanges(this Api api, string serverFolderPath,
-        DateTime since)
-    {
-        int page = 0;
-        int pageSize = 1000;
-        List<FolderChangeInfo> changes = new List<FolderChangeInfo>();
-
-        while (true)
+        public static async Task<List<FolderChangeInfo>> GetAllFolderChangesAsync(this IApi api,
+            string serverFolderPath, DateTime since, int pageSize = 1000, CancellationToken ct = default)
         {
-            FolderChangeResult result = await api.GetFolderChanges(serverFolderPath, since, page, pageSize);
-            changes.AddRange(result.Changes);
+            List<FolderChangeInfo> changes = new List<FolderChangeInfo>();
+            await api.GetAllFolderChangesAsync(serverFolderPath, since, change =>
+            {
+                changes.Add(change);
+                return Task.CompletedTask;
+            }, pageSize, ct).ConfigureAwait(false);
 
-            if (!result.HasMore) break;
-            page++;
+            return changes;
         }
 
-        return changes;
+        // Der Server liefert "Success" als Text; alles andere (z.B. eine HTML-Login-Seite) gilt als Fehler.
+        private static bool IsSuccessText(string? text)
+        {
+            return text != null && text.Trim().Trim('"') == "Success";
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using FileSystemCommon.Models.FileSystem.Files.Many;
 using FileSystemCommon.Models.Sync.Definitions;
 
 namespace FileSystemCLI.Services.CompareType;
@@ -41,12 +42,13 @@ class ExistsComparer(Api api) : BaseSyncFileComparer(api, SyncCompareType.Exists
 
     public override async Task<object> GetServerCompareValue(string serverFilePath)
     {
-        return await api.FileExists(serverFilePath);
+        return await api.Files.ExistsAsync(serverFilePath);
     }
 
     public override async Task GetServerCompareValues(string[] serverFilePaths,
         Func<string, object?, string, Task> onValueAction)
     {
-        await api.GetFilesExits(serverFilePaths, item => onValueAction(item.FilePath, item.Exists, item.ErrorMessage));
+        FilesExistsManyBody body = new FilesExistsManyBody() { Paths = serverFilePaths };
+        await api.Files.ExistsManyAsync(body, item => onValueAction(item.FilePath, item.Exists, item.ErrorMessage));
     }
 }

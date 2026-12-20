@@ -160,7 +160,7 @@ sealed class Program
             e.Cancel = true;
         };
 
-        await api.EnsureLoop(cancellationTokenSource.Token);
+        await api.EnsureLoopAsync(cancellationTokenSource.Token);
 
         foreach (SyncPairModel syncPair in syncPairs.Pairs)
         {

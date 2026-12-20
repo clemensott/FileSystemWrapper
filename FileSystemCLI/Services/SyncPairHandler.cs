@@ -5,6 +5,7 @@ using FileSystemCLI.Services.Mode;
 using FileSystemCommon;
 using FileSystemCommon.Models.FileSystem.Content;
 using FileSystemCommon.Models.FileSystem.Files;
+using FileSystemCommon.Models.FileSystem.Files.Many;
 using FileSystemCommon.Models.FileSystem.Folders;
 using FileSystemCommon.Models.Sync.Definitions;
 using StdOttStandard.Linq;
@@ -153,7 +154,6 @@ public class SyncPairHandler
         await HandleCopyAndDeleteQueues();
         if (IsCancelled) return;
 
-
         Console.WriteLine($"SyncPairHandler is finished specific files: {syncPair.LocalFolderPath}");
         Console.WriteLine($"Total files: {totalFilesCount}");
         Console.WriteLine($"Equal files: {equalFilesCount}");
@@ -185,7 +185,7 @@ public class SyncPairHandler
         string serverFullPath,
         bool serverFileExists)
     {
-        string relativePath = relPath.Trim(api.Config.DirectorySeparatorChar);
+        string relativePath = relPath.Trim(PathUtils.DefaultConfig.DirectorySeparatorChar);
         return new FilePairModel()
         {
             RelativePath = relativePath,
@@ -199,7 +199,7 @@ public class SyncPairHandler
     private async Task QueryFoldersFiles()
     {
         bool localRootFolderExists = Directory.Exists(syncPair.LocalFolderPath);
-        bool serverRootFolderExists = await api.FolderExists(syncPair.ServerFolderPath);
+        bool serverRootFolderExists = await api.Folders.ExistsAsync(syncPair.ServerFolderPath);
 
         await Query(string.Empty, syncPair.LocalFolderPath, localRootFolderExists, syncPair.ServerFolderPath,
             serverRootFolderExists);
@@ -212,7 +212,7 @@ public class SyncPairHandler
             Console.WriteLine($"Query folder: ./{relPath}");
 
             Task<FolderContent>? serverFolderContentTask =
-                serverFolderExists ? api.FolderContent(serverFolderPath) : null;
+                serverFolderExists ? api.Folders.GetContentAsync(serverFolderPath) : null;
 
             IDictionary<string, string> localFiles = localFolderExists
                 ? Directory.EnumerateFiles(localFolderPath).ToDictionary(f => Path.GetFileName(f)!)
@@ -244,7 +244,7 @@ public class SyncPairHandler
             foreach (KeyValuePair<string, string> localFile in localFiles)
             {
                 string relFilePath = Path.Combine(relPath, localFile.Key);
-                string serverFilePath = api.Config.JoinPaths(serverFolderPath, localFile.Key);
+                string serverFilePath = PathUtils.JoinPaths(serverFolderPath, localFile.Key);
 
                 if (!CheckAllowAndDenyList(serverFilePath)) continue;
 
@@ -276,7 +276,7 @@ public class SyncPairHandler
             {
                 string relSubFolderPath = Path.Combine(relPath, localSubFolder.Key);
                 string localSubFolderPath = Path.Combine(localFolderPath!, localSubFolder.Key);
-                string serverSubFolderPath = api.Config.JoinPaths(serverFolderPath, localSubFolder.Key);
+                string serverSubFolderPath = PathUtils.JoinPaths(serverFolderPath, localSubFolder.Key);
 
                 await Query(relSubFolderPath, localSubFolderPath, true, serverSubFolderPath, false);
             }
@@ -290,7 +290,8 @@ public class SyncPairHandler
 
         if (dict.Count == 0) return;
 
-        await api.GetFilesExits(dict.Keys.ToArray(), item =>
+        FilesExistsManyBody body = new FilesExistsManyBody() { Paths = dict.Keys.ToArray() };
+        await api.Files.ExistsManyAsync(body, item =>
         {
             if (IsCancelled || !dict.TryGetValue(item.FilePath, out FilePairModel? pair)) return Task.CompletedTask;
 
@@ -486,7 +487,7 @@ public class SyncPairHandler
 
 
                     errorMessage = "Copy file to local error";
-                    await api.DownloadFile(pair.ServerFullPath, downloadFilePath);
+                    await api.DownloadFileAsync(pair.ServerFullPath, downloadFilePath);
                     if (IsCancelled) return;
                     object localCompareValue = await fileComparer.GetLocalCompareValue(downloadFilePath);
 
@@ -550,7 +551,7 @@ public class SyncPairHandler
 
                     if (IsCancelled) return;
 
-                    await api.UploadFile(pair.ServerFullPath, pair.LocalFilePath);
+                    await api.UploadFileAsync(pair.ServerFullPath, pair.LocalFilePath);
                     if (IsCancelled) return;
 
                     pair.LocalCompareValue ??= await fileComparer.GetLocalCompareValue(pair.LocalFilePath);
@@ -573,9 +574,9 @@ public class SyncPairHandler
 
     private async Task<bool> TryCreateServerFolder(string serverFilePath)
     {
-        string parentPath = api.Config.GetParentPath(serverFilePath);
+        string parentPath = PathUtils.GetParentPath(serverFilePath);
         if (serverFolderExistsCache.Contains(parentPath)) return true;
-        if (await api.FolderExists(parentPath))
+        if (await api.Folders.ExistsAsync(parentPath))
         {
             serverFolderExistsCache.Add(parentPath);
             return true;
@@ -584,21 +585,29 @@ public class SyncPairHandler
         // act like folder was created successfully to prevent error message
         if (IsCancelled) return true;
 
-        string[] parts = serverFilePath.Split(api.Config.DirectorySeparatorChar);
+        string[] parts = serverFilePath.Split(PathUtils.DefaultConfig.DirectorySeparatorChar);
         string currentFolderPath = string.Empty;
 
         for (int i = 0; i < parts.Length - 1; i++)
         {
-            currentFolderPath = api.Config.JoinPaths(currentFolderPath, parts[i]);
+            currentFolderPath = PathUtils.JoinPaths(currentFolderPath, parts[i]);
 
             if (serverFolderExistsCache.Contains(currentFolderPath)) continue;
-            if (await api.FolderExists(currentFolderPath))
+            if (await api.Folders.ExistsAsync(currentFolderPath))
             {
                 serverFolderExistsCache.Add(currentFolderPath);
                 continue;
             }
 
-            if (i == 0 || !await api.CreateFolder(currentFolderPath)) return false;
+            if (i == 0) return false;
+            try
+            {
+                await api.Folders.CreateAsync(currentFolderPath);
+            }
+            catch
+            {
+                return false;
+            }
 
             serverFolderExistsCache.Add(currentFolderPath);
         }
@@ -635,16 +644,10 @@ public class SyncPairHandler
 
             try
             {
-                if (isTestRun || await api.DeleteFile(pair.ServerFullPath))
-                {
-                    deleteServerFilesCount++;
-                    Console.WriteLine($"Deleted file from server: {pair.RelativePath}");
-                }
-                else
-                {
-                    Console.WriteLine($"Error deleting file from server: {pair.RelativePath}");
-                    errorFilesCount++;
-                }
+                if (!isTestRun) await api.Files.DeleteAsync(pair.ServerFullPath);
+
+                deleteServerFilesCount++;
+                Console.WriteLine($"Deleted file from server: {pair.RelativePath}");
             }
             catch (Exception e)
             {

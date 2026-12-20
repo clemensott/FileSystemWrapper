@@ -113,9 +113,9 @@ public class SyncFileWatcher
                 SyncPairState state = await GetLastSyncPairState();
                 DateTime since = lastServerChangeFetch ?? state.LastServerChangeSync;
 
-                await api.EnsureLoop(cancellationTokenSource.Token);
+                await api.EnsureLoopAsync(cancellationTokenSource.Token);
                 List<FileChangeInfo> fileChanges =
-                    await api.GetAllFileChanges(serverFolderPath, since);
+                    await api.GetAllFileChangesAsync(serverFolderPath, since, ct: cancellationTokenSource.Token);
 
                 lastServerChangeFetch = DateTime.UtcNow;
 
@@ -198,14 +198,14 @@ public class SyncFileWatcher
 
         try
         {
-            await api.EnsureLoop(cancellationTokenSource.Token);
+            await api.EnsureLoopAsync(cancellationTokenSource.Token);
 
             Console.WriteLine($"Syncing {relativeFilePaths.Length} files...");
             IEnumerable<FilePairModel> filePairs = relativeFilePaths.Select(relativeFilePath => new FilePairModel()
             {
                 RelativePath = relativeFilePath,
                 LocalFilePath = Path.Combine(localFolderPath, relativeFilePath),
-                ServerFullPath = api.Config.JoinPaths(syncPair.ServerFolderPath, relativeFilePath),
+                ServerFullPath = PathUtils.JoinPaths(syncPair.ServerFolderPath, relativeFilePath),
             }).ToArray();
 
             SyncPairState state = await GetLastSyncPairState();
@@ -275,7 +275,7 @@ public class SyncFileWatcher
 
         try
         {
-            await api.EnsureLoop(cancellationTokenSource.Token);
+            await api.EnsureLoopAsync(cancellationTokenSource.Token);
 
             SyncPairHandler handler = new SyncPairHandler(isTestRun, syncPair, api, state);
             await handler.Run();

@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using FileSystemCommon.Models.FileSystem.Files;
+using FileSystemCommon.Models.FileSystem.Files.Many;
 using FileSystemCommon.Models.Sync.Definitions;
 
 namespace FileSystemCLI.Services.CompareType;
@@ -16,7 +17,7 @@ class SizeComparer(Api api) : BaseSyncFileComparer(api, SyncCompareType.Size)
 
             case JsonElement jsonElement when jsonElement.TryGetInt64(out value):
                 return true;
-            
+
             default:
                 value = 0;
                 return false;
@@ -25,7 +26,7 @@ class SizeComparer(Api api) : BaseSyncFileComparer(api, SyncCompareType.Size)
 
     public override bool EqualsValue(object? obj1, object? obj2)
     {
-        return TryParseValueObject(obj1, out long value1) && 
+        return TryParseValueObject(obj1, out long value1) &&
                TryParseValueObject(obj2, out long value2) &&
                value1 == value2;
     }
@@ -38,14 +39,15 @@ class SizeComparer(Api api) : BaseSyncFileComparer(api, SyncCompareType.Size)
 
     public override async Task<object> GetServerCompareValue(string serverFilePath)
     {
-        FileItemInfo props = await api.GetFileInfo(serverFilePath);
+        FileItemInfo props = await api.Files.GetInfoAsync(serverFilePath);
         return props.Size;
     }
 
     public override async Task GetServerCompareValues(string[] serverFilePaths,
         Func<string, object?, string, Task> onValueAction)
     {
-        await api.GetFilesInfo(serverFilePaths,
+        FilesInfoManyBody body = new FilesInfoManyBody() { Paths = serverFilePaths };
+        await api.Files.GetInfoManyAsync(body,
             item => onValueAction(item.FilePath, item.Info?.Size, item.ErrorMessage));
     }
 }

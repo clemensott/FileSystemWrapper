@@ -1,6 +1,7 @@
 ﻿using FileSystemCommon;
 using System.Security.Cryptography;
 using System.Text.Json;
+using FileSystemCommon.Models.FileSystem.Files.Many;
 using FileSystemCommon.Models.Sync.Definitions;
 
 namespace FileSystemCLI.Services.CompareType;
@@ -58,11 +59,16 @@ class HashComparer(Api api, int? partialSize = null) : BaseSyncFileComparer(api,
 
     public override async Task<object> GetServerCompareValue(string serverFilePath)
     {
-        return await api.GetFileHash(serverFilePath, partialSize);
+        return await api.Files.GetHashAsync(serverFilePath, partialSize ?? 0);
     }
 
     public override async Task GetServerCompareValues(string[] serverFilePaths, Func<string, object?, string, Task> onValueAction)
     {
-        await api.GetFilesHash(serverFilePaths, partialSize, item => onValueAction(item.FilePath, item.Hash, item.ErrorMessage));
+        FilesHashManyBody body = new FilesHashManyBody()
+        {
+            Paths =  serverFilePaths,
+            PartialSize = partialSize,
+        };
+        await api.Files.GetHashManyAsync(body, item => onValueAction(item.FilePath, item.Hash, item.ErrorMessage));
     }
 }
