@@ -137,10 +137,6 @@
       <Project>{F880724E-EC43-48B8-B9ED-78972E64CD99}</Project>
       <Name>FileSystemCommenUWP</Name>
     </ProjectReference>
-    <ProjectReference Include="..\FileSystemCommon\FileSystemCommon.csproj">
-      <Project>{3f6e0509-5273-48c5-bb7e-c4ee257cc0d3}</Project>
-      <Name>FileSystemCommon</Name>
-    </ProjectReference>
     <ProjectReference Include="..\StdOttLib\StdOttStandardLib\StdOttStandardLib.csproj">
       <Project>{06fccefa-e291-43f0-8f0d-e17d280f6ec4}</Project>
       <Name>StdOttStandardLib</Name>

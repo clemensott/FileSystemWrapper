@@ -1,4 +1,4 @@
-﻿using FileSystemCommon.Models.Sync.Definitions;
+﻿using FileSystemCommonUWP.Models.Sync.Definitions;
 using FileSystemCommonUWP.Sync.Handling.CompareType;
 using System.Threading.Tasks;
 

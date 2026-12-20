@@ -129,6 +129,59 @@
     <Compile Include="Database\BaseRepo.cs" />
     <Compile Include="Database\Servers\ServerInfo.cs" />
     <Compile Include="Database\Servers\ServersRepo.cs" />
+    <Compile Include="Models\Auth\LoginBody.cs" />
+    <Compile Include="Models\Configuration\Config.cs" />
+    <Compile Include="Models\FileSystem\Content\FileSystemItemSortBy.cs" />
+    <Compile Include="Models\FileSystem\Content\FileSystemItemSortDirection.cs" />
+    <Compile Include="Models\FileSystem\Content\FileSystemItemSortType.cs" />
+    <Compile Include="Models\FileSystem\Content\FolderContent.cs" />
+    <Compile Include="Models\FileSystem\Content\IFileSystemSortItem.cs" />
+    <Compile Include="Models\FileSystem\FileSystemItemPermission.cs" />
+    <Compile Include="Models\FileSystem\Files\Change\FileChangeInfo.cs" />
+    <Compile Include="Models\FileSystem\Files\Change\FileChangeResult.cs" />
+    <Compile Include="Models\FileSystem\Files\Change\FileChangeType.cs" />
+    <Compile Include="Models\FileSystem\Files\FileItem.cs" />
+    <Compile Include="Models\FileSystem\Files\FileItemInfo.cs" />
+    <Compile Include="Models\FileSystem\Files\FileItemPermission.cs" />
+    <Compile Include="Models\FileSystem\Files\FileSortItem.cs" />
+    <Compile Include="Models\FileSystem\Files\IFileItem.cs" />
+    <Compile Include="Models\FileSystem\Files\Many\FileExistsManyItem.cs" />
+    <Compile Include="Models\FileSystem\Files\Many\FileHashManyItem.cs" />
+    <Compile Include="Models\FileSystem\Files\Many\FileInfoManyItem.cs" />
+    <Compile Include="Models\FileSystem\Files\Many\FilesExistsManyBody.cs" />
+    <Compile Include="Models\FileSystem\Files\Many\FilesHashManyBody.cs" />
+    <Compile Include="Models\FileSystem\Files\Many\FilesInfoManyBody.cs" />
+    <Compile Include="Models\FileSystem\Folders\Change\FolderChangeInfo.cs" />
+    <Compile Include="Models\FileSystem\Folders\Change\FolderChangeResult.cs" />
+    <Compile Include="Models\FileSystem\Folders\Change\FolderChangeType.cs" />
+    <Compile Include="Models\FileSystem\Folders\FolderItem.cs" />
+    <Compile Include="Models\FileSystem\Folders\FolderItemInfo.cs" />
+    <Compile Include="Models\FileSystem\Folders\FolderItemInfoWithSize.cs" />
+    <Compile Include="Models\FileSystem\Folders\FolderItemPermission.cs" />
+    <Compile Include="Models\FileSystem\Folders\FolderSortItem.cs" />
+    <Compile Include="Models\FileSystem\Folders\IFolderItem.cs" />
+    <Compile Include="Models\FileSystem\IFileSystemItem.cs" />
+    <Compile Include="Models\FileSystem\IFileSystemItemPermission.cs" />
+    <Compile Include="Models\FileSystem\IPathItem.cs" />
+    <Compile Include="Models\FileSystem\PathPart.cs" />
+    <Compile Include="Models\MeUser.cs" />
+    <Compile Include="Models\Share\AddFileShareBody.cs" />
+    <Compile Include="Models\Share\AddFolderShareBody.cs" />
+    <Compile Include="Models\Share\EditFileSystemItemShareBody.cs" />
+    <Compile Include="Models\Share\ShareItem.cs" />
+    <Compile Include="Models\Sync\Definitions\SyncActionType.cs" />
+    <Compile Include="Models\Sync\Definitions\SyncCompareType.cs" />
+    <Compile Include="Models\Sync\Definitions\SyncConflictHandlingType.cs" />
+    <Compile Include="Models\Sync\Definitions\SyncMode.cs" />
+    <Compile Include="Models\Sync\Handling\BaseSyncPairState.cs" />
+    <Compile Include="Models\Sync\Handling\IBaseSyncPairStateFile.cs" />
+    <Compile Include="Models\Users\AddUserBody.cs" />
+    <Compile Include="Models\Users\ChangePasswordBody.cs" />
+    <Compile Include="Models\Users\DeleteUserBody.cs" />
+    <Compile Include="Models\Users\OverviewUser.cs" />
+    <Compile Include="Models\Users\Role.cs" />
+    <Compile Include="Models\Users\User.cs" />
+    <Compile Include="PathUtils.cs" />
     <Compile Include="Sync\Handling\Progress\LatestValue.cs" />
     <Compile Include="Sync\Handling\Progress\SyncPairProgressErrorFileUpdate.cs" />
     <Compile Include="Sync\Handling\Progress\SyncPairProgressFileUpdate.cs" />
@@ -160,6 +213,7 @@
     <Compile Include="Sync\Handling\SyncPairRunFileType.cs" />
     <Compile Include="Sync\Handling\SyncPairHandler.cs" />
     <Compile Include="Sync\SyncLocalFoldeHelper.cs" />
+    <Compile Include="Utils.cs" />
     <EmbeddedResource Include="Properties\FileSystemCommenUWP.rd.xml" />
   </ItemGroup>
   <ItemGroup>
@@ -174,10 +228,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\FileSystemCommon\FileSystemCommon.csproj">
-      <Project>{3f6e0509-5273-48c5-bb7e-c4ee257cc0d3}</Project>
-      <Name>FileSystemCommon</Name>
-    </ProjectReference>
     <ProjectReference Include="..\StdOttLib\StdOttStandardLib\StdOttStandardLib.csproj">
       <Project>{06fccefa-e291-43f0-8f0d-e17d280f6ec4}</Project>
       <Name>StdOttStandardLib</Name>

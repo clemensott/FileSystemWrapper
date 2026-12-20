@@ -1,4 +1,4 @@
-﻿using FileSystemCommon.Models.Sync.Handling;
+﻿using FileSystemCommonUWP.Models.Sync.Handling;
 
 namespace FileSystemCommonUWP.Sync.Handling
 {

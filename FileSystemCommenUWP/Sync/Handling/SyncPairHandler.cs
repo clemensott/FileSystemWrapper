@@ -1,8 +1,8 @@
-﻿using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem.Content;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Folders;
-using FileSystemCommon.Models.Sync.Definitions;
+﻿using FileSystemCommonUWP;
+using FileSystemCommonUWP.Models.FileSystem.Content;
+using FileSystemCommonUWP.Models.FileSystem.Files;
+using FileSystemCommonUWP.Models.FileSystem.Folders;
+using FileSystemCommonUWP.Models.Sync.Definitions;
 using FileSystemCommonUWP.API;
 using FileSystemCommonUWP.Database;
 using FileSystemCommonUWP.Sync.Handling.CompareType;

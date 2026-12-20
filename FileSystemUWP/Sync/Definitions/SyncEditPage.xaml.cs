@@ -1,9 +1,9 @@
-﻿using FileSystemCommon;
-using FileSystemCommon.Models.Configuration;
-using FileSystemCommon.Models.FileSystem;
-using FileSystemCommon.Models.FileSystem.Content;
-using FileSystemCommon.Models.FileSystem.Folders;
-using FileSystemCommon.Models.Sync.Definitions;
+﻿using FileSystemCommonUWP;
+using FileSystemCommonUWP.Models.Configuration;
+using FileSystemCommonUWP.Models.FileSystem;
+using FileSystemCommonUWP.Models.FileSystem.Content;
+using FileSystemCommonUWP.Models.FileSystem.Folders;
+using FileSystemCommonUWP.Models.Sync.Definitions;
 using FileSystemCommonUWP.Sync.Definitions;
 using FileSystemUWP.Picker;
 using StdOttStandard.Linq;

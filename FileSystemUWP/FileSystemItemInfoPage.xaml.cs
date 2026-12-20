@@ -1,7 +1,7 @@
-﻿using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Folders;
+﻿using FileSystemCommonUWP;
+using FileSystemCommonUWP.Models.FileSystem;
+using FileSystemCommonUWP.Models.FileSystem.Files;
+using FileSystemCommonUWP.Models.FileSystem.Folders;
 using FileSystemCommonUWP.API;
 using FileSystemUWP.Models;
 using StdOttStandard.Linq;

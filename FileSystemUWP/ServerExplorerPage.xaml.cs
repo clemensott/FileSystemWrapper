@@ -1,5 +1,5 @@
-﻿using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem.Content;
+﻿using FileSystemCommonUWP;
+using FileSystemCommonUWP.Models.FileSystem.Content;
 using FileSystemCommonUWP.API;
 using FileSystemCommonUWP.Database;
 using FileSystemUWP.API;

@@ -1,10 +1,8 @@
-﻿using FileSystemCommon;
-using FileSystemCommon.Models.Auth;
-using FileSystemCommon.Models.Configuration;
-using FileSystemCommon.Models.FileSystem.Content;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Files.Many;
-using FileSystemCommon.Models.FileSystem.Folders;
+﻿using FileSystemCommonUWP.Models.Auth;
+using FileSystemCommonUWP.Models.FileSystem.Content;
+using FileSystemCommonUWP.Models.FileSystem.Files;
+using FileSystemCommonUWP.Models.FileSystem.Files.Many;
+using FileSystemCommonUWP.Models.FileSystem.Folders;
 using Newtonsoft.Json;
 using StdOttStandard.Linq;
 using System;

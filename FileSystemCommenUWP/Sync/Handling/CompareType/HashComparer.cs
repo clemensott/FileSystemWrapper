@@ -1,5 +1,5 @@
-﻿using FileSystemCommon;
-using FileSystemCommon.Models.Sync.Definitions;
+﻿using FileSystemCommonUWP;
+using FileSystemCommonUWP.Models.Sync.Definitions;
 using FileSystemCommonUWP.API;
 using System;
 using System.IO;

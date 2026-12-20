@@ -379,10 +379,6 @@
       <Project>{ccf443c5-95a3-4dcd-8468-b71ce49d0206}</Project>
       <Name>StdOttUwpLib</Name>
     </ProjectReference>
-    <ProjectReference Include="..\FileSystemCommon\FileSystemCommon.csproj">
-      <Project>{3F6E0509-5273-48C5-BB7E-C4EE257CC0D3}</Project>
-      <Name>FileSystemCommon</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup />
   <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' ">

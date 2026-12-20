@@ -1,5 +1,5 @@
-﻿using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem;
+﻿using FileSystemCommonUWP;
+using FileSystemCommonUWP.Models.FileSystem;
 using FileSystemUWP.Models;
 using StdOttStandard.Linq;
 using System.Linq;
