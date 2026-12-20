@@ -1,29 +1,28 @@
-﻿import API from './API';
+﻿export const directorySeparatorChar = '/';
 
-
-// replaces / and | with \ and removes last \
+// replaces / and | with / and removes last \
 export function normalizeFile(path) {
     return path && path
         .replace(/^[\/\\|]+/, '')
         .replace(/[\/\\|]+$/, '')
-        .replace(/[\/\\|]/, API.config.directorySeparatorChar);
+        .replace(/[\/\\|]/, directorySeparatorChar);
 }
 
-// replaces / and | with \ and adds last \
+// replaces / and | with \ and adds last /
 export function normalizeFolder(path) {
-    return path && (normalizeFile(path) + API.config.directorySeparatorChar);
+    return path && (normalizeFile(path) + directorySeparatorChar);
 }
 
 export function getName(path) {
     const normal = normalizeFile(path);
-    return normal && normal.substring(normal.lastIndexOf(API.config.directorySeparatorChar) + 1);
+    return normal && normal.substring(normal.lastIndexOf(directorySeparatorChar) + 1);
 }
 
 export function getParent(path) {
     if (!path) return null;
 
     const normal = normalizeFile(path);
-    const index = normal.lastIndexOf(API.config.directorySeparatorChar);
+    const index = normal.lastIndexOf(directorySeparatorChar);
     return index >= 0 ? normal.substring(0, index) : '';
 }
 

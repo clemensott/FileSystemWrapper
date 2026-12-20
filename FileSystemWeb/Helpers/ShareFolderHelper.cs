@@ -16,7 +16,7 @@ namespace FileSystemWeb.Helpers
     {
         public static async Task<InternalFolder> GetFolderItem(string virtualPath, AppDbContext dbContext, string userId)
         {
-            string[] parts = ConfigHelper.Public.SplitVirtualPath(virtualPath);
+            string[] parts = PathUtils.SplitVirtualPath(virtualPath);
             if (!Guid.TryParse(parts[0], out Guid uuid))
             {
                 throw new BadRequestException("Can't parse uuid.", 6001);
@@ -42,7 +42,7 @@ namespace FileSystemWeb.Helpers
                 permission.Write = false;
                 sharedId = folder.Uuid;
             }
-            else if (!FileHelper.IsPathAllowed(physicalPath))
+            else if (!FileHelper.IsPhysicalPathAllowed(physicalPath))
             {
                 throw new BadRequestException("Path is not fully qualified", 6003);
             }
@@ -51,7 +51,7 @@ namespace FileSystemWeb.Helpers
             {
                 BaseName = folder.Name,
                 Name = parts.Length == 1 ?
-                    folder.Name : Path.GetFileName(physicalPath.TrimEnd(ConfigHelper.Public.DirectorySeparatorChar)),
+                    folder.Name : Path.GetFileName(physicalPath.TrimEnd(Path.DirectorySeparatorChar)),
                 PhysicalPath = physicalPath,
                 VirtualPath = virtualPath,
                 SharedId = sharedId,

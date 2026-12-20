@@ -38,13 +38,6 @@ export default class API {
     static isAuthorized() {
         return this.fetch('/ping/auth');
     }
-
-    static async loadConfig() {
-        const response = await this.fetch('/config');
-        if (response.ok) {
-            API.config = await response.json();
-        }
-    }
     
     static getMe() {
         return this.fetch('/users/me');

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using FileSystemCommon;
 using FileSystemCommon.Models.FileSystem;
 using FileSystemCommon.Models.FileSystem.Files;
 using FileSystemCommon.Models.FileSystem.Folders;
@@ -164,23 +165,23 @@ namespace FileSystemWeb.Helpers
 
         public static PathPart[] GetPathParts(string virtualPath, string baseName)
         {
-            char directorySeparatorChar = ConfigHelper.Public.DirectorySeparatorChar;
+            char directorySeparatorChar = PathUtils.DefaultConfig.DirectorySeparatorChar;
             string[] parts = virtualPath.TrimEnd(directorySeparatorChar).Split(directorySeparatorChar);
             return parts.Select((p, i) => new PathPart()
             {
                 Name = i == 0 ? baseName : p,
-                Path = string.Join(Path.DirectorySeparatorChar, parts[..(i + 1)]),
+                Path = string.Join(directorySeparatorChar, parts[..(i + 1)]),
             }).ToArray();
         }
 
-        public static string ToFilePath(IEnumerable<string> paths)
+        public static string ToPhysicalFilePath(IEnumerable<string> paths)
         {
-            return ToFilePath(Path.Join(paths.ToArray()));
+            return ToPhysicalFilePath(Path.Join(paths.ToArray()));
         }
 
-        public static string ToFilePath(string path)
+        public static string ToPhysicalFilePath(string path)
         {
-            return path?.TrimEnd(ConfigHelper.Public.DirectorySeparatorChar);
+            return path?.TrimEnd(Path.DirectorySeparatorChar);
         }
 
         public static string ToPhysicalFolderPath(IEnumerable<string> paths)
@@ -193,14 +194,14 @@ namespace FileSystemWeb.Helpers
             if (path == null) return null;
             if (path.Length == 0) return string.Empty;
 
-            path = path.TrimEnd(ConfigHelper.Public.DirectorySeparatorChar);
-            return path + ConfigHelper.Public.DirectorySeparatorChar;
+            path = path.TrimEnd(Path.DirectorySeparatorChar);
+            return path + Path.DirectorySeparatorChar;
         }
 
-        public static bool IsPathAllowed(string path)
+        public static bool IsPhysicalPathAllowed(string path)
         {
             return Path.IsPathFullyQualified(path) &&
-                   !path.Contains($"{ConfigHelper.Public.DirectorySeparatorChar}..{ConfigHelper.Public.DirectorySeparatorChar}");
+                   !path.Contains($"{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}");
         }
 
         public static string GetPath(this ShareFolder folder)

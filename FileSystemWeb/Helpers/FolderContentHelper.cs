@@ -126,7 +126,7 @@ namespace FileSystemWeb.Helpers
         private static IEnumerable<FolderSortItem> GetFolders(InternalFolder folder,
               FileSystemItemSortType sortType)
         {
-            char directorySeparatorChar = ConfigHelper.Public.DirectorySeparatorChar;
+            char directorySeparatorChar = PathUtils.DefaultConfig.DirectorySeparatorChar;
             if (string.IsNullOrWhiteSpace(folder.PhysicalPath))
             {
                 return DriveInfo.GetDrives()
@@ -134,7 +134,7 @@ namespace FileSystemWeb.Helpers
                     .Select(d => new FolderSortItem()
                     {
                         Name = d.Name,
-                        Path = $"{folder.VirtualPath}{directorySeparatorChar}{d.Name}",
+                        Path = PathUtils.JoinPaths(folder.VirtualPath, d.Name),
                         SharedId = null,
                         Permission = folder.Permission,
                         Deletable = false,

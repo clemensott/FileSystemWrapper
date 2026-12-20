@@ -29,7 +29,7 @@ namespace FileSystemWeb.Controllers
         [HttpPost("{encodedVirtualPath}/start")]
         public async Task<ActionResult<string>> StartUpload(string encodedVirtualPath, [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 5006);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);

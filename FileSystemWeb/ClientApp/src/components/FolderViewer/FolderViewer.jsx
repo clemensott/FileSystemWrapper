@@ -1,5 +1,5 @@
 ﻿import React, { memo, useEffect, useState, useRef, useCallback } from 'react';
-import { getParent } from '../../Helpers/Path';
+import {directorySeparatorChar, getParent} from '../../Helpers/Path';
 import { Link } from 'react-router-dom';
 import Loading from '../Loading/Loading';
 import FolderSortButton from './FolderSortButton';
@@ -38,7 +38,7 @@ const FolderViewer = ({ path, onFolderLoaded }) => {
             } else {
                 const link = `/?folder=${encodeURIComponent(part.path)}`
                 renderParts.push(<Link key={part.path} to={link}>{part.name}</Link>);
-                renderParts.push(API.config.directorySeparatorChar);
+                renderParts.push(directorySeparatorChar);
             }
         });
         return renderParts;

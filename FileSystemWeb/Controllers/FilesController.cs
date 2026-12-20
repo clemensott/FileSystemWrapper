@@ -36,7 +36,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet("{encodedVirtualPath}")]
         public async Task<ActionResult> Get(string encodedVirtualPath, [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9001);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -47,7 +47,7 @@ namespace FileSystemWeb.Controllers
 
             string fileName = Utils.ReplaceNonAscii(file.Name);
             Response.Headers.Append(HeaderNames.ContentDisposition, $"inline; filename=\"{fileName}\"");
-            string contentType = Utils.GetContentType(Path.GetExtension(file.Name));
+            string contentType = PathUtils.GetContentType(Path.GetExtension(file.Name));
             return PhysicalFile(file.PhysicalPath, contentType, true);
         }
 
@@ -55,7 +55,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet("{encodedVirtualPath}/download")]
         public async Task<ActionResult> Download(string encodedVirtualPath, [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9004);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -64,14 +64,14 @@ namespace FileSystemWeb.Controllers
             if (!file.Permission.Read) throw new ForbiddenException("No read permission.", 9005);
             if (!System.IO.File.Exists(file.PhysicalPath)) throw new NotFoundException("File not found.", 9006);
 
-            string contentType = Utils.GetContentType(Path.GetExtension(file.Name));
+            string contentType = PathUtils.GetContentType(Path.GetExtension(file.Name));
             return PhysicalFile(file.PhysicalPath, contentType, file.Name);
         }
 
         [HttpGet("thumbnail")]
         public async Task<ActionResult> GetThumbnail([FromQuery] string path, [FromQuery] int width = 1000)
         {
-            string virtualPath = Utils.DecodePath(path);
+            string virtualPath = PathUtils.DecodePath(path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9038);
             
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -89,7 +89,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet("{encodedVirtualPath}/exists")]
         public async Task<ActionResult<bool>> Exists(string encodedVirtualPath, [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9007);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -153,7 +153,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet("{encodedVirtualPath}/info")]
         public async Task<ActionResult<FileItemInfo>> GetInfo(string encodedVirtualPath, [FromQuery] string path, [FromQuery] bool withThumbnail)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9009);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -244,7 +244,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet("{encodedVirtualPath}/hash")]
         public async Task<ActionResult<string>> GetHash(string encodedVirtualPath, [FromQuery] string path, [FromQuery] int partialSize)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9016);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -336,9 +336,9 @@ namespace FileSystemWeb.Controllers
         [HttpPost("{encodedVirtualSrcPath}/{encodedVirtualDestPath}/copy")]
         public async Task<ActionResult> Copy(string encodedVirtualSrcPath, string encodedVirtualDestPath, [FromQuery] string srcPath, [FromQuery] string destPath)
         {
-            string virtualSrcPath = Utils.DecodePath(encodedVirtualSrcPath ?? srcPath);
+            string virtualSrcPath = PathUtils.DecodePath(encodedVirtualSrcPath ?? srcPath);
             if (virtualSrcPath == null) throw new BadRequestException("Src encoding error.", 9019);
-            string virtualDestPath = Utils.DecodePath(encodedVirtualDestPath ?? destPath);
+            string virtualDestPath = PathUtils.DecodePath(encodedVirtualDestPath ?? destPath);
             if (virtualDestPath == null) throw new BadRequestException("Dest encoding error.", 9020);
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -373,9 +373,9 @@ namespace FileSystemWeb.Controllers
         [HttpPost("{encodedVirtualSrcPath}/{encodedVirtualDestPath}/move")]
         public async Task<ActionResult> Move(string encodedVirtualSrcPath, string encodedVirtualDestPath, [FromQuery] string srcPath, [FromQuery] string destPath)
         {
-            string virtualSrcPath = Utils.DecodePath(encodedVirtualSrcPath ?? srcPath);
+            string virtualSrcPath = PathUtils.DecodePath(encodedVirtualSrcPath ?? srcPath);
             if (virtualSrcPath == null) throw new BadRequestException("Src encoding error.", 9023);
-            string virtualDestPath = Utils.DecodePath(encodedVirtualDestPath ?? destPath);
+            string virtualDestPath = PathUtils.DecodePath(encodedVirtualDestPath ?? destPath);
             if (virtualDestPath == null) throw new BadRequestException("Dest encoding error.", 9024);
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -415,7 +415,7 @@ namespace FileSystemWeb.Controllers
         [HttpPost("{encodedVirtualPath}")]
         public async Task<ActionResult> Write(string encodedVirtualPath, [FromQuery] string path, [FromForm] WriteFileBody form)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9027);
             if (form?.FileContent == null) throw new BadRequestException("Missing file content.", 9028);
 
@@ -464,7 +464,7 @@ namespace FileSystemWeb.Controllers
         [HttpDelete("{encodedVirtualPath}")]
         public async Task<ActionResult> Delete(string encodedVirtualPath, [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 9030);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);

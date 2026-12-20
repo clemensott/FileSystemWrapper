@@ -15,7 +15,7 @@ namespace FileSystemWeb.Helpers
     {
         public static async Task<InternalFile> GetFileItem(string virtualPath, AppDbContext dbContext, string userId)
         {
-            string[] parts = ConfigHelper.Public.SplitVirtualPath(virtualPath);
+            string[] parts = PathUtils.SplitVirtualPath(virtualPath);
             if (!Guid.TryParse(parts[0], out Guid uuid))
             {
                 throw new BadRequestException("Can't parse uuid", 4001);
@@ -56,8 +56,8 @@ namespace FileSystemWeb.Helpers
             }
 
             IEnumerable<string> allPhysicalPathParts = new string[] { folder.GetPath() }.Concat(parts[1..]);
-            string physicalPath = FileHelper.ToFilePath(allPhysicalPathParts);
-            if (!FileHelper.IsPathAllowed(physicalPath))
+            string physicalPath = FileHelper.ToPhysicalFilePath(allPhysicalPathParts);
+            if (!FileHelper.IsPhysicalPathAllowed(physicalPath))
             {
                 throw new BadRequestException("Path is not fully qualified.", 4004);
             }

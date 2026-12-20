@@ -18,7 +18,6 @@ export function AuthProvider({children}) {
     async function reloadUser() {
         try {
             setLoaded(false);
-            await API.loadConfig();
             const res = await API.getMe();
             if (res.ok) {
                 if (res.redirected) {

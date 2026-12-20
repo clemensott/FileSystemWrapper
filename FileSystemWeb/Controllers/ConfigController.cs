@@ -1,5 +1,5 @@
-﻿using FileSystemCommon.Models.Configuration;
-using FileSystemWeb.Helpers;
+﻿using FileSystemCommon;
+using FileSystemCommon.Models.Configuration;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FileSystemWeb.Controllers
@@ -10,7 +10,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet]
         public ActionResult<Config> GetIsAuthorized()
         {
-            return ConfigHelper.Public;
+            return PathUtils.DefaultConfig;
         }
     }
 }

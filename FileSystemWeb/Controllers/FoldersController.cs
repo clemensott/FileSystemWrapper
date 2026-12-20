@@ -38,7 +38,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet("{encodedVirtualPath}/exists")]
         public async Task<ActionResult<bool>> Exists(string encodedVirtualPath, [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7001);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -54,7 +54,7 @@ namespace FileSystemWeb.Controllers
             [FromQuery] FileSystemItemSortType sortType = FileSystemItemSortType.Name,
             [FromQuery] FileSystemItemSortDirection sortDirection = FileSystemItemSortDirection.ASC)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path ?? string.Empty);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path ?? string.Empty);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7002);
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -81,7 +81,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet("{encodedVirtualPath}/info")]
         public async Task<ActionResult<FolderItemInfo>> GetInfo(string encodedVirtualPath, [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7005);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -111,7 +111,7 @@ namespace FileSystemWeb.Controllers
         public async Task<ActionResult<FolderItemInfoWithSize>> GetInfoWithSize(string encodedVirtualPath,
             [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7009);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -140,7 +140,7 @@ namespace FileSystemWeb.Controllers
         [HttpPost("{encodedVirtualPath}")]
         public async Task<ActionResult<FolderItemInfo>> Create(string encodedVirtualPath, [FromQuery] string path)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7013);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -163,7 +163,7 @@ namespace FileSystemWeb.Controllers
         [HttpGet("zip")]
         public async Task DownloadZip([FromQuery] string path, CancellationToken ct)
         {
-            string virtualPath = Utils.DecodePath(path);
+            string virtualPath = PathUtils.DecodePath(path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7013);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -186,7 +186,7 @@ namespace FileSystemWeb.Controllers
         public async Task<ActionResult> Delete(string encodedVirtualPath, [FromQuery] string path,
             [FromQuery] bool recursive)
         {
-            string virtualPath = Utils.DecodePath(encodedVirtualPath ?? path);
+            string virtualPath = PathUtils.DecodePath(encodedVirtualPath ?? path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7015);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -217,7 +217,7 @@ namespace FileSystemWeb.Controllers
             [FromQuery] DateTime since,
             [FromQuery] int page = 0, [FromQuery] int pageSize = 1000)
         {
-            string virtualPath = Utils.DecodePath(path);
+            string virtualPath = PathUtils.DecodePath(path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7018);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -241,7 +241,7 @@ namespace FileSystemWeb.Controllers
                         string relativePath = Path.GetRelativePath(folder.PhysicalPath, fc.Path);
                         return new FolderChangeInfo()
                         {
-                            Path = ConfigHelper.Public.JoinPaths(folder.VirtualPath, relativePath),
+                            Path = PathUtils.JoinPaths(folder.VirtualPath, relativePath),
                             RelativePath = relativePath,
                             ChangeType = fc.ChangeType,
                             Timestamp = fc.Timestamp,
@@ -260,7 +260,7 @@ namespace FileSystemWeb.Controllers
             [FromQuery] DateTime since,
             [FromQuery] int page = 0, [FromQuery] int pageSize = 1000)
         {
-            string virtualPath = Utils.DecodePath(path);
+            string virtualPath = PathUtils.DecodePath(path);
             if (virtualPath == null) throw new BadRequestException("Path encoding error.", 7020);
 
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -284,7 +284,7 @@ namespace FileSystemWeb.Controllers
                         string relativePath = Path.GetRelativePath(folder.PhysicalPath, fc.Path);
                         return new FileChangeInfo()
                         {
-                            Path = ConfigHelper.Public.JoinPaths(folder.VirtualPath, relativePath),
+                            Path = PathUtils.JoinPaths(folder.VirtualPath, relativePath),
                             RelativePath = relativePath,
                             ChangeType = fc.ChangeType,
                             Timestamp = fc.Timestamp,
