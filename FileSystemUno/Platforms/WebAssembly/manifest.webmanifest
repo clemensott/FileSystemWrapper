@@ -1,0 +1,10 @@
+{
+  "background_color": "#ffffff",
+  "description": "FileSystemUno",
+  "display": "standalone",
+  "name": "FileSystemUno",
+  "short_name": "FileSystemUno",
+  "start_url": "/index.html",
+  "theme_color": "#ffffff",
+  "scope": "/"
+}

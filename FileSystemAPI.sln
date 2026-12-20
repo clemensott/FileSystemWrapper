@@ -24,6 +24,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileSystemCommenUWP", "File
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileSystemCLI", "FileSystemCLI\FileSystemCLI.csproj", "{7A1E2709-DF59-4968-8761-575402F50AFC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileSystemUno", "FileSystemUno\FileSystemUno.csproj", "{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -204,6 +206,26 @@ Global
 		{7A1E2709-DF59-4968-8761-575402F50AFC}.Release|x64.Build.0 = Release|Any CPU
 		{7A1E2709-DF59-4968-8761-575402F50AFC}.Release|x86.ActiveCfg = Release|Any CPU
 		{7A1E2709-DF59-4968-8761-575402F50AFC}.Release|x86.Build.0 = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|ARM.Build.0 = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|x64.Build.0 = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Debug|x86.Build.0 = Debug|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|ARM.ActiveCfg = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|ARM.Build.0 = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|ARM64.Build.0 = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|x64.ActiveCfg = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|x64.Build.0 = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|x86.ActiveCfg = Release|Any CPU
+		{1EFB07B1-D977-4600-B045-F3DF50CC9FEA}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
