@@ -1,0 +1,48 @@
+<Page
+    x:Class="FileSystemUno.Presentation.ServerEditPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FileSystemUno.Presentation"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance Type=local:ServerEditViewModel}"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <ScrollViewer>
+        <StackPanel Padding="16" Spacing="12" MaxWidth="560" HorizontalAlignment="Stretch">
+
+            <TextBlock Text="{Binding Title}"
+                       Style="{StaticResource TitleTextBlockStyle}" />
+
+            <TextBox Header="Name"
+                     Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <StackPanel Spacing="4">
+                <TextBox Header="Server-URL"
+                         PlaceholderText="https://www.example.com"
+                         InputScope="Url"
+                         Text="{Binding BaseUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="{Binding BaseUrlCheckMessage}"
+                           Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+            </StackPanel>
+
+            <TextBox Header="Benutzername"
+                     Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <PasswordBox Header="Passwort"
+                         Password="{Binding Password, Mode=TwoWay}" />
+
+            <TextBlock Text="{Binding ErrorMessage}"
+                       TextWrapping="Wrap"
+                       Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="Abbrechen" Command="{Binding CancelCommand}" />
+                <Button Content="Speichern"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Command="{Binding SaveCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

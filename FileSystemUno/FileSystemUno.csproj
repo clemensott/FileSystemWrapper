@@ -42,4 +42,8 @@
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\FileSystemCommon\FileSystemCommon.csproj" />
+    </ItemGroup>
+
 </Project>

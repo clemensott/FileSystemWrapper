@@ -14,15 +14,11 @@ namespace FileSystemCommon.Api
     /// </summary>
     public class Api : IApi
     {
+        private readonly string username, password;
         private readonly ApiHttp http;
         private readonly AuthApi auth;
 
         public string BaseUrl { get; }
-
-        public string Username { get; }
-
-        public string Password { get; }
-
 
         public IAuthApi Auth => auth;
         public IBigFileApi BigFile { get; }
@@ -43,13 +39,11 @@ namespace FileSystemCommon.Api
         /// Für Plattformen mit eigener Cookie-Verwaltung (z.B. WebAssembly im Browser) oder eigenem
         /// Handler. Der Client muss den Auth-Cookie zwischen Requests behalten.
         /// </summary>
-        public Api(string baseUrl, string username, string password, HttpClient client, bool disposeClient = false)
+        private Api(string baseUrl, string username, string password, HttpClient client, bool disposeClient = false)
         {
-            ArgumentNullException.ThrowIfNull(client);
-
             BaseUrl = NormalizeBaseUrl(baseUrl);
-            Username = username;
-            Password = password;
+            this.username = username;
+            this.password = password;
             if (client.BaseAddress == null) client.BaseAddress = new Uri(BaseUrl);
 
             http = new ApiHttp(client, disposeClient);
@@ -67,8 +61,8 @@ namespace FileSystemCommon.Api
         {
             LoginBody body = new LoginBody()
             {
-                Username = Username,
-                Password = Password,
+                Username = username,
+                Password = password,
                 KeepLoggedIn = keepLoggedIn,
             };
 

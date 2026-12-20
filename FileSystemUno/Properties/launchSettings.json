@@ -8,7 +8,6 @@
     }
   },
   "profiles": {
-    // This profile is first in order for dotnet run to pick it up by default
     "FileSystemUno (WebAssembly)": {
       "commandName": "Project",
       "dotnetRunMessages": true,
@@ -16,7 +15,8 @@
       "applicationUrl": "http://localhost:5000",
       "inspectUri": "{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_USE_POLLING_FILE_WATCHER":"1"
       }
     },
     "FileSystemUno (WebAssembly IIS Express)": {

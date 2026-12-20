@@ -1,5 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
-using Uno.Resizetizer;
+using FileSystemCommon.Services.Api;
+using FileSystemCommon.Services.Config;
+using FileSystemCommon.Services.Database;
+using FileSystemCommon.Services.Database.Models;
+using FileSystemCommon.Services.Platform;
 
 namespace FileSystemUno;
 
@@ -72,7 +76,22 @@ public partial class App : Application
                 .ConfigureServices((context, services) =>
                 {
                     // TODO: Register your services
-                    //services.AddSingleton<IMyService, MyService>();
+                    services
+                        .AddSingleton<IConfigProvider, ConfigProvider>()
+                        .AddSingleton<IApiFactory, ApiFactory>();
+
+#if __ANDROID__ || __DESKTOP__
+                    services
+                        .AddSingleton<IPlatform, FullPlatform>()
+                        .AddSingleton<ISqlExecuteService, SqliteExecuteService>()
+                        .AddSingleton<IDatabase, SqlDatabase>()
+                        .AddSingleton<IServersRepo, ServersRepo>()
+                        .AddSingleton<IFileSystemRepo, FileSystemRepo>()
+                        .AddSingleton<ISyncPairsRepo, SyncPairsRepo>();
+#else
+                    services
+                        .AddSingleton<IPlatform, WebPlatform>();
+#endif
                 })
                 .UseNavigation(RegisterRoutes)
             );
@@ -81,6 +100,7 @@ public partial class App : Application
 #if DEBUG
         MainWindow.UseStudio();
 #endif
+        MainWindow.Title = "File System Wrapper";
         MainWindow.SetWindowIcon();
 
         Host = await MainWindow.InitializeNavigationAsync(
@@ -92,11 +112,20 @@ public partial class App : Application
     private static void RegisterRoutes(IViewRegistry views, IRouteRegistry routes)
     {
         views.Register(
-            new ViewMap<MainPage, MainViewModel>()
+            new ViewMap<MainPage, MainViewModel>(),
+            // DataViewMap: ServerEditData wird dem ServerEditViewModel-Konstruktor übergeben
+            new DataViewMap<ServerEditPage, ServerEditViewModel, ServerModel>()
         );
 
         routes.Register(
             new RouteMap("Main", View: views.FindByViewModel<MainViewModel>(), IsDefault: true)
         );
+        // routes.Register(
+        //     new RouteMap("Main", View: views.FindByViewModel<MainViewModel>(), IsDefault: true,
+        //         Nested:
+        //         [
+        //             new RouteMap("ServerEdit", View: views.FindByViewModel<ServerEditViewModel>())
+        //         ])
+        // );
     }
 }

@@ -1,17 +1,131 @@
 ﻿<Page x:Class="FileSystemUno.Presentation.MainPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:local="using:FileSystemUno.Presentation"
       xmlns:uen="using:Uno.Extensions.Navigation.UI"
       xmlns:utu="using:Uno.Toolkit.UI"
       xmlns:us="using:Uno.Simple"
+      xmlns:dbm="using:FileSystemCommon.Services.Database.Models"
+      mc:Ignorable="d"
+      d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
       NavigationCacheMode="Required"
-      Background="{ThemeResource BackgroundBrush}">
-  <Grid utu:SafeArea.Insets="VisibleBounds">
-    <TextBlock Text="Hello Uno Platform!"
-               AutomationProperties.AutomationId="HelloTextBlock"
-               FontSize="20"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
-  </Grid>
+      Background="{ThemeResource BackgroundBrush}"
+      DataContextChanged="MainPage_OnDataContextChanged">
+    <Grid utu:SafeArea.Insets="VisibleBounds">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid uen:Region.Attached="True"
+              uen:Region.Navigator="Visibility">
+            <Grid uen:Region.Name="Servers" Visibility="Collapsed" Padding="16" RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Server"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource TitleTextBlockStyle}" />
+
+                    <Button Grid.Column="1"
+                            Command="{Binding AddServerCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <SymbolIcon Symbol="Add" />
+                            <TextBlock Text="Hinzufügen" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <TextBlock Grid.Row="1" Text="{Binding ServersEmptyMessage}" />
+
+                <ListView Grid.Row="2"
+                          x:Name="LvwServers"
+                          ItemsSource="{Binding Servers}"
+                          SelectedItem="{Binding SelectedServer}"
+                          SelectionMode="Single"
+                          IsItemClickEnabled="True"
+                          ItemClick="OnServerItemClick"
+                          HorizontalContentAlignment="Stretch"
+                          Background="Transparent">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="dbm:ServerModel">
+                            <Grid Padding="0,8" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Text="{Binding BaseUrl}"
+                                               Opacity="0.7"
+                                               Style="{StaticResource BaseTextBlockStyle}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <Button Grid.Column="2"
+                                        Background="DimGray"
+                                        Command="{Binding DataContext.EditServerCommand, ElementName=LvwServers}"
+                                        CommandParameter="{Binding}">
+                                    <SymbolIcon Symbol="Edit" />
+                                </Button>
+
+                                <Button Grid.Column="3"
+                                        Background="DarkRed"
+                                        Command="{Binding DataContext.DeleteServerCommand, ElementName=LvwServers}"
+                                        CommandParameter="{Binding}">
+                                    <SymbolIcon Symbol="Delete" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+            <Grid uen:Region.Name="FileSystem" Visibility="Visible">
+                <TextBlock Text="Browse file system" HorizontalAlignment="Center" />
+            </Grid>
+            <Grid uen:Region.Name="Syncs" Visibility="Collapsed">
+                <TextBlock Text="Manage synchronisation" HorizontalAlignment="Center" />
+            </Grid>
+        </Grid>
+
+        <utu:TabBar Grid.Row="1" uen:Region.Attached="True" SelectedIndex="0">
+            <utu:TabBar.Items>
+                <utu:TabBarItem uen:Region.Name="Servers"
+                                Content="SERVERS"
+                                Visibility="{Binding HasServerSelection}">
+                    <utu:TabBarItem.Icon>
+                        <SymbolIcon Symbol="Account" />
+                    </utu:TabBarItem.Icon>
+                </utu:TabBarItem>
+                <utu:TabBarItem uen:Region.Name="FileSystem"
+                                Content="BROWSE"
+                                IsSelected="True">
+                    <utu:TabBarItem.Icon>
+                        <SymbolIcon Symbol="Folder" />
+                    </utu:TabBarItem.Icon>
+                </utu:TabBarItem>
+                <utu:TabBarItem uen:Region.Name="Syncs"
+                                Content="SYNC"
+                                Visibility="{Binding HasSynchronisation}">
+                    <utu:TabBarItem.Icon>
+                        <SymbolIcon Symbol="Sync" />
+                    </utu:TabBarItem.Icon>
+                </utu:TabBarItem>
+            </utu:TabBar.Items>
+        </utu:TabBar>
+    </Grid>
 </Page>
