@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using FileSystemCommon.Models;
-using FileSystemCommon.Models.Users;
+using FileSystemCommon.Api.Models;
+using FileSystemCommon.Api.Models.Users;
 
 namespace FileSystemCommon.Api
 {

@@ -1,4 +1,5 @@
-﻿using FileSystemCommon.Models.FileSystem.Content;
+﻿using System;
+using FileSystemCommon.Api.Models.FileSystem.Content;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -6,32 +7,34 @@ namespace FileSystemCommon
 {
     public class FileSystemSortItemComparer : IComparer<IReadOnlyList<string>>
     {
-        private static FileSystemSortItemComparer instance;
+        private static FileSystemSortItemComparer? instance;
 
         public static FileSystemSortItemComparer Current
         {
             get
             {
-                if (instance == null) instance = new FileSystemSortItemComparer();
+                instance ??= new FileSystemSortItemComparer();
 
                 return instance;
             }
         }
 
-        public FileSystemSortItemComparer()
+        private FileSystemSortItemComparer()
         {
         }
 
 
-        public int Compare(IReadOnlyList<string> x, IReadOnlyList<string> y)
+        public int Compare(IReadOnlyList<string>? x, IReadOnlyList<string>? y)
         {
-            for (int i = 0; i < x.Count && i < y.Count; i++)
+            for (int i = 0; i < x?.Count && i < y?.Count; i++)
             {
-                int result = string.Compare(x[i], y[i]);
+                int result = string.Compare(x[i], y[i], StringComparison.Ordinal);
                 if (result != 0) return result;
             }
 
-            return x.Count.CompareTo(y.Count);
+            int xCount = x?.Count ?? 0;
+            int yCount = y?.Count ?? 0;
+            return xCount.CompareTo(yCount);
         }
 
         public IEnumerable<T> Sort<T>(IEnumerable<T> src,

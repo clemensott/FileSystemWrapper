@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
-using FileSystemCommon.Models.FileSystem;
-using FileSystemCommon.Models.Configuration;
+using FileSystemCommon.Api.Models.FileSystem;
+using FileSystemCommon.Api.Models.Configuration;
 using System.Threading.Tasks;
 
 namespace FileSystemCommon

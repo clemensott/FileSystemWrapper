@@ -1,6 +1,6 @@
 ﻿using System;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.Share;
+using FileSystemCommon.Api.Models.FileSystem.Files;
+using FileSystemCommon.Api.Models.Share;
 
 namespace FileSystemWeb.Models
 {

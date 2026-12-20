@@ -1,10 +1,10 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using FileSystemCommon.Models.FileSystem.Content;
-using FileSystemCommon.Models.FileSystem.Files.Change;
-using FileSystemCommon.Models.FileSystem.Folders;
-using FileSystemCommon.Models.FileSystem.Folders.Change;
+using FileSystemCommon.Api.Models.FileSystem.Content;
+using FileSystemCommon.Api.Models.FileSystem.Files.Change;
+using FileSystemCommon.Api.Models.FileSystem.Folders;
+using FileSystemCommon.Api.Models.FileSystem.Folders.Change;
 
 namespace FileSystemCommon.Api
 {

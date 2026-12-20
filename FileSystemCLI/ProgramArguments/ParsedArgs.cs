@@ -1,4 +1,4 @@
-using FileSystemCommon.Models.Sync.Definitions;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 using StdOttStandard.CommandlineParser;
 
 namespace FileSystemCLI.ProgramArguments;

@@ -1,5 +1,5 @@
 using System;
-using FileSystemCommon.Models.FileSystem.Folders;
+using FileSystemCommon.Api.Models.FileSystem.Folders;
 using Microsoft.EntityFrameworkCore;
 
 namespace FileSystemWeb.Models;

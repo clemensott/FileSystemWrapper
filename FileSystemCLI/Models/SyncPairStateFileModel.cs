@@ -1,4 +1,4 @@
-using FileSystemCommon.Models.Sync.Handling;
+using FileSystemCommon.Api.Models.Sync.Handling;
 
 namespace FileSystemCLI.Models;
 

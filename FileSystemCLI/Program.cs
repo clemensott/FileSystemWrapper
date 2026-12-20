@@ -1,8 +1,10 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 using FileSystemCLI.Models;
 using FileSystemCLI.ProgramArguments;
 using FileSystemCLI.Services;
-using FileSystemCommon.Models.Sync.Definitions;
+using FileSystemCommon.Api;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 
 namespace FileSystemCLI;
 
@@ -12,7 +14,7 @@ sealed class Program
     {
         if (string.IsNullOrWhiteSpace(raw)) return defaultValue;
 
-        TimeSpan value = TimeSpan.Parse(raw);
+        TimeSpan value = TimeSpan.Parse(raw, CultureInfo.InvariantCulture);
         if (value <= TimeSpan.Zero) throw new Exception("Invalid TimeSpan specified (must be greater than zero)");
 
         return value;
@@ -79,7 +81,7 @@ sealed class Program
     {
         SyncPairsModel? fileSyncPairs = LoadSyncPairFromFile(args.ConfigFilePath);
 
-        SyncPairModel?[] pairs = fileSyncPairs?.Pairs ?? new SyncPairModel?[] { null };
+        SyncPairModel?[] pairs = fileSyncPairs?.Pairs ?? [null];
         return new SyncPairsModel()
         {
             Api = new ApiModel()
@@ -128,6 +130,7 @@ sealed class Program
         Console.CancelKeyPress += (_, e) =>
         {
             if (isCanceled) return;
+            isCanceled = true;
 
             Console.WriteLine("Cancel sync!");
             foreach (SyncFileWatcher watcher in watchers) watcher.Stop();

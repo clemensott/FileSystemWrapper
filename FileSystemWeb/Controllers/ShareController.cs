@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Folders;
-using FileSystemCommon.Models.Share;
+using FileSystemCommon.Api.Models.FileSystem.Files;
+using FileSystemCommon.Api.Models.FileSystem.Folders;
+using FileSystemCommon.Api.Models.Share;
 using FileSystemWeb.Constants;
 using FileSystemWeb.Data;
 using FileSystemWeb.Helpers;
@@ -129,8 +129,8 @@ namespace FileSystemWeb.Controllers
             }
         }
 
-        private static bool HasPermission(FileSystemCommon.Models.FileSystem.Files.FileItemPermission hasPermission,
-            FileSystemCommon.Models.FileSystem.Files.FileItemPermission givePermission)
+        private static bool HasPermission(FileSystemCommon.Api.Models.FileSystem.Files.FileItemPermission hasPermission,
+            FileSystemCommon.Api.Models.FileSystem.Files.FileItemPermission givePermission)
         {
             return
                 (hasPermission.Info && givePermission.Info) &&
@@ -265,8 +265,8 @@ namespace FileSystemWeb.Controllers
             return folder;
         }
 
-        private static bool HasPermission(FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission hasPermission,
-            FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission givePermission)
+        private static bool HasPermission(FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission hasPermission,
+            FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission givePermission)
         {
             return
                 (hasPermission.Info && givePermission.Info) &&

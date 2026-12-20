@@ -1,8 +1,8 @@
 ﻿using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem;
-using FileSystemCommon.Models.FileSystem.Content;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Folders;
+using FileSystemCommon.Api.Models.FileSystem;
+using FileSystemCommon.Api.Models.FileSystem.Content;
+using FileSystemCommon.Api.Models.FileSystem.Files;
+using FileSystemCommon.Api.Models.FileSystem.Folders;
 using FileSystemWeb.Data;
 using FileSystemWeb.Models;
 using FileSystemWeb.Models.Internal;
@@ -37,7 +37,7 @@ namespace FileSystemWeb.Helpers
             return new FolderContent()
             {
                 Path = new PathPart[0],
-                Permission = new FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission()
+                Permission = new FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission()
                 {
                     Read = false,
                     List = true,
@@ -192,7 +192,7 @@ namespace FileSystemWeb.Helpers
                         Extension = Path.GetExtension(path),
                         Path = PathUtils.JoinPaths(folder.VirtualPath, name),
                         SharedId = null,
-                        Permission = (FileSystemCommon.Models.FileSystem.Files.FileItemPermission)folder.Permission,
+                        Permission = (FileSystemCommon.Api.Models.FileSystem.Files.FileItemPermission)folder.Permission,
                         SortKeys = new string[] { name },
                     };
                 });
@@ -204,7 +204,7 @@ namespace FileSystemWeb.Helpers
                 Extension = f.Extension,
                 Path = Path.Join(folder.VirtualPath, f.Name),
                 SharedId = null,
-                Permission = (FileSystemCommon.Models.FileSystem.Files.FileItemPermission)folder.Permission,
+                Permission = (FileSystemCommon.Api.Models.FileSystem.Files.FileItemPermission)folder.Permission,
                 SortKeys = new string[] { GetFileSortKey(f, sortType) },
             });
         }

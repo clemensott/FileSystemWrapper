@@ -1,5 +1,5 @@
 ﻿using System.Threading.Tasks;
-using FileSystemCommon.Models.Auth;
+using FileSystemCommon.Api.Models.Auth;
 using FileSystemWeb.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

@@ -1,5 +1,5 @@
 ﻿using FileSystemCommon;
-using FileSystemCommon.Models.Configuration;
+using FileSystemCommon.Api.Models.Configuration;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FileSystemWeb.Controllers

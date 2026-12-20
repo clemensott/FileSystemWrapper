@@ -1,4 +1,5 @@
-﻿using FileSystemCommon.Models.Sync.Definitions;
+﻿using FileSystemCommon.Api;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 
 namespace FileSystemCLI.Services.CompareType;
 

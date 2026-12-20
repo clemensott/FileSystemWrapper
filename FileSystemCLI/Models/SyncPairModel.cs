@@ -1,5 +1,5 @@
 using FileSystemCLI.Services;
-using FileSystemCommon.Models.Sync.Definitions;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 
 namespace FileSystemCLI.Models;
 

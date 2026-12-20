@@ -1,7 +1,8 @@
 using FileSystemCLI.Models;
 using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem.Files.Change;
-using FileSystemCommon.Models.Sync.Definitions;
+using FileSystemCommon.Api;
+using FileSystemCommon.Api.Models.FileSystem.Files.Change;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 using StdOttStandard.Linq.DataStructures;
 
 namespace FileSystemCLI.Services;

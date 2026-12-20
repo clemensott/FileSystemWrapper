@@ -1,6 +1,6 @@
 ﻿using FileSystemCLI.Models;
 using FileSystemCLI.Services.CompareType;
-using FileSystemCommon.Models.Sync.Definitions;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 
 namespace FileSystemCLI.Services.Mode;
 

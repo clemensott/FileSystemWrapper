@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Folders;
+using FileSystemCommon.Api.Models.FileSystem;
+using FileSystemCommon.Api.Models.FileSystem.Files;
+using FileSystemCommon.Api.Models.FileSystem.Folders;
 using FileSystemWeb.Models;
 using FileSystemWeb.Models.Internal;
 

@@ -14,9 +14,9 @@
         public bool Write { get; set; }
 #nullable disable
 
-        public FileSystemCommon.Models.FileSystem.Files.FileItemPermission ToFileItemPermission()
+        public FileSystemCommon.Api.Models.FileSystem.Files.FileItemPermission ToFileItemPermission()
         {
-            return new FileSystemCommon.Models.FileSystem.Files.FileItemPermission()
+            return new FileSystemCommon.Api.Models.FileSystem.Files.FileItemPermission()
             {
                 Read = Read,
                 Info = Info,
@@ -25,9 +25,9 @@
             };
         }
 
-        public FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission ToFolderItemPermission()
+        public FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission ToFolderItemPermission()
         {
-            return new FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission()
+            return new FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission()
             {
                 Read = Read,
                 List = false,
@@ -38,7 +38,7 @@
         }
 
         public static FileItemPermission New(
-            FileSystemCommon.Models.FileSystem.Files.FileItemPermission permission)
+            FileSystemCommon.Api.Models.FileSystem.Files.FileItemPermission permission)
         {
             return new FolderItemPermission()
             {

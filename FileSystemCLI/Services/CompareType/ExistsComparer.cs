@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
-using FileSystemCommon.Models.FileSystem.Files.Many;
-using FileSystemCommon.Models.Sync.Definitions;
+using FileSystemCommon.Api;
+using FileSystemCommon.Api.Models.FileSystem.Files.Many;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 
 namespace FileSystemCLI.Services.CompareType;
 
@@ -14,11 +15,11 @@ class ExistsComparer(Api api) : BaseSyncFileComparer(api, SyncCompareType.Exists
                 value = val;
                 return true;
 
-            case JsonElement { ValueKind: JsonValueKind.True } jsonElement:
+            case JsonElement { ValueKind: JsonValueKind.True }:
                 value = true;
                 return true;
 
-            case JsonElement { ValueKind: JsonValueKind.False } jsonElement:
+            case JsonElement { ValueKind: JsonValueKind.False }:
                 value = false;
                 return true;
 

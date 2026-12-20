@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Files.Many;
+using FileSystemCommon.Api.Models.FileSystem.Files;
+using FileSystemCommon.Api.Models.FileSystem.Files.Many;
 
 namespace FileSystemCommon.Api
 {
@@ -10,11 +10,11 @@ namespace FileSystemCommon.Api
     public interface IFilesApi
     {
         /// <summary>GET api/Files (Content-Disposition: inline). Schreibt den Dateiinhalt ins Ziel.</summary>
-        Task GetAsync(string path, IStreamTarget target, IProgress<long> progress = null,
+        Task GetAsync(string path, IStreamTarget target, IProgress<long>? progress = null,
             CancellationToken ct = default);
 
         /// <summary>GET api/Files/download. Schreibt den Dateiinhalt ins Ziel.</summary>
-        Task DownloadAsync(string path, IStreamTarget target, IProgress<long> progress = null,
+        Task DownloadAsync(string path, IStreamTarget target, IProgress<long>? progress = null,
             CancellationToken ct = default);
 
         /// <summary>
@@ -68,7 +68,7 @@ namespace FileSystemCommon.Api
         /// Für große Dateien oder WebAssembly lieber <see cref="IBigFileApi"/> bzw.
         /// <see cref="BigFileApiExtensions.UploadAsync"/> nutzen.
         /// </summary>
-        Task WriteAsync(string path, IStreamSource content, IProgress<long> progress = null,
+        Task WriteAsync(string path, IStreamSource content, IProgress<long>? progress = null,
             CancellationToken ct = default);
 
         /// <summary>DELETE api/Files</summary>

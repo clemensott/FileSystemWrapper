@@ -12,10 +12,10 @@ namespace FileSystemCommon.Api
     /// </summary>
     public static class BigFileApiExtensions
     {
-        public const int DefaultChunkSize = 4 * 1024 * 1024;
+        public const int DEFAULT_CHUNK_SIZE = 4 * 1024 * 1024;
 
         public static async Task UploadAsync(this IBigFileApi api, string path, IStreamSource source,
-            int chunkSize = DefaultChunkSize, IProgress<long> progress = null,
+            int chunkSize = DEFAULT_CHUNK_SIZE, IProgress<long>? progress = null,
             CancellationToken ct = default)
         {
             if (api == null) throw new ArgumentNullException(nameof(api));
@@ -26,7 +26,7 @@ namespace FileSystemCommon.Api
 
             try
             {
-                using (Stream stream = await source.OpenReadAsync(ct).ConfigureAwait(false))
+                await using (Stream stream = await source.OpenReadAsync(ct).ConfigureAwait(false))
                 {
                     byte[] buffer = new byte[chunkSize];
                     long total = 0;

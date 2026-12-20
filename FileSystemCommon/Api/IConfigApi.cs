@@ -1,6 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
-using FileSystemCommon.Models.Configuration;
+using FileSystemCommon.Api.Models.Configuration;
 
 namespace FileSystemCommon.Api
 {

@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FileSystemCommon.Models.Sync.Handling;
+using FileSystemCommon.Api.Models.Sync.Handling;
 using StdOttStandard.Linq;
 
 namespace FileSystemCLI.Models;

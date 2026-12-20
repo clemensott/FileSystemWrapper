@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Folders;
-using FileSystemCommon.Models.Share;
+using FileSystemCommon.Api.Models.FileSystem.Files;
+using FileSystemCommon.Api.Models.FileSystem.Folders;
+using FileSystemCommon.Api.Models.Share;
 
 namespace FileSystemCommon.Api
 {

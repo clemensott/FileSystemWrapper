@@ -1,8 +1,9 @@
 ﻿using FileSystemCommon;
 using System.Security.Cryptography;
 using System.Text.Json;
-using FileSystemCommon.Models.FileSystem.Files.Many;
-using FileSystemCommon.Models.Sync.Definitions;
+using FileSystemCommon.Api;
+using FileSystemCommon.Api.Models.FileSystem.Files.Many;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 
 namespace FileSystemCLI.Services.CompareType;
 

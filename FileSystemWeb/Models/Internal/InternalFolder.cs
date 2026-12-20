@@ -14,6 +14,6 @@ namespace FileSystemWeb.Models.Internal
 
         public Guid? SharedId { get; set; }
 
-        public FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission Permission { get; set; }
+        public FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission Permission { get; set; }
     }
 }

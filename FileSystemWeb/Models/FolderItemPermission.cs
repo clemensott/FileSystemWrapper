@@ -6,9 +6,9 @@
         public bool List { get; set; }
 #nullable disable
 
-        public FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission ToFolderItemPermission()
+        public FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission ToFolderItemPermission()
         {
-            return new FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission()
+            return new FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission()
             {
                 Read = Read,
                 List = List,
@@ -19,7 +19,7 @@
         }
 
         public static FolderItemPermission New(
-            FileSystemCommon.Models.FileSystem.Folders.FolderItemPermission permission)
+            FileSystemCommon.Api.Models.FileSystem.Folders.FolderItemPermission permission)
         {
             return new FolderItemPermission()
             {

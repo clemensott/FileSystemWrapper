@@ -3,18 +3,19 @@ using FileSystemCLI.Models;
 using FileSystemCLI.Services.CompareType;
 using FileSystemCLI.Services.Mode;
 using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem.Content;
-using FileSystemCommon.Models.FileSystem.Files;
-using FileSystemCommon.Models.FileSystem.Files.Many;
-using FileSystemCommon.Models.FileSystem.Folders;
-using FileSystemCommon.Models.Sync.Definitions;
+using FileSystemCommon.Api;
+using FileSystemCommon.Api.Models.FileSystem.Content;
+using FileSystemCommon.Api.Models.FileSystem.Files;
+using FileSystemCommon.Api.Models.FileSystem.Files.Many;
+using FileSystemCommon.Api.Models.FileSystem.Folders;
+using FileSystemCommon.Api.Models.Sync.Definitions;
 using StdOttStandard.Linq;
 
 namespace FileSystemCLI.Services;
 
 public class SyncPairHandler
 {
-    private const int partialHashSize = 10 * 1024; // 10 kB
+    private const int PARTIAL_HASH_SIZE = 10 * 1024; // 10 kB
 
     private readonly bool isTestRun;
 
@@ -94,7 +95,7 @@ public class SyncPairHandler
                 return new HashComparer(api);
 
             case SyncCompareType.PartialHash:
-                return new HashComparer(api, partialHashSize);
+                return new HashComparer(api, PARTIAL_HASH_SIZE);
         }
 
         throw new ArgumentException("Value not Implemented:" + type, nameof(type));
@@ -176,9 +177,9 @@ public class SyncPairHandler
     /// <returns>Returns true if file has to be synced</returns>
     private bool CheckAllowAndDenyList(string path)
     {
-        if (syncPair.DenyList is not null && syncPair.DenyList.Any(e => path.Contains(e))) return false;
+        if (syncPair.DenyList is not null && syncPair.DenyList.Any(path.Contains)) return false;
 
-        return syncPair.AllowList is null || syncPair.AllowList.Any(e => path.Contains(e));
+        return syncPair.AllowList is null || syncPair.AllowList.Any(path.Contains);
     }
 
     private FilePairModel CreateFilePair(string relPath, string localFilePath, bool localFileExits,
@@ -215,7 +216,7 @@ public class SyncPairHandler
                 serverFolderExists ? api.Folders.GetContentAsync(serverFolderPath) : null;
 
             IDictionary<string, string> localFiles = localFolderExists
-                ? Directory.EnumerateFiles(localFolderPath).ToDictionary(f => Path.GetFileName(f)!)
+                ? Directory.EnumerateFiles(localFolderPath).ToDictionary(f => Path.GetFileName(f))
                 : new Dictionary<string, string>();
 
             FolderContent? serverFolderContent = serverFolderContentTask is null ? null : await serverFolderContentTask;
@@ -255,7 +256,7 @@ public class SyncPairHandler
             if (!syncPair.WithSubfolders) return;
 
             IDictionary<string, string> localSubFolders = localFolderExists
-                ? Directory.EnumerateDirectories(localFolderPath).ToDictionary(f => Path.GetFileName(f)!)
+                ? Directory.EnumerateDirectories(localFolderPath).ToDictionary(f => Path.GetFileName(f))
                 : new Dictionary<string, string>();
 
             foreach (FolderSortItem serverSubFolder in (serverFolderContent?.Folders).ToNotNull())
@@ -420,17 +421,11 @@ public class SyncPairHandler
         switch (action)
         {
             case SyncActionType.CopyToLocal:
-                copyToLocalFiles.Enqueue(pair);
-                break;
-
             case SyncActionType.CopyToLocalByConflict:
                 copyToLocalFiles.Enqueue(pair);
                 break;
 
             case SyncActionType.CopyToServer:
-                copyToServerFiles.Enqueue(pair);
-                break;
-
             case SyncActionType.CopyToServerByConflict:
                 copyToServerFiles.Enqueue(pair);
                 break;
@@ -453,6 +448,9 @@ public class SyncPairHandler
                 Console.WriteLine($"File ignore: {pair.RelativePath}");
                 ignoreFilesCount++;
                 break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(action), action, null);
         }
     }
 
@@ -470,7 +468,7 @@ public class SyncPairHandler
         {
             FilePairModel pair = copyToLocalFiles.Dequeue();
 
-            string errorMessage = "Unkown";
+            string errorMessage = "Unknown";
             string? downloadFilePath = null;
             bool isTmpFile = false;
 
@@ -479,7 +477,8 @@ public class SyncPairHandler
                 if (!isTestRun)
                 {
                     errorMessage = "Create local folder error";
-                    string localFolderPath = Path.GetDirectoryName(pair.LocalFilePath);
+                    string? localFolderPath = Path.GetDirectoryName(pair.LocalFilePath);
+                    ArgumentNullException.ThrowIfNull(localFolderPath);
                     Directory.CreateDirectory(localFolderPath);
 
                     errorMessage = "Create local tmpFile error";

@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using FileSystemCommon.Models.Configuration;
-using FileSystemCommon.Models.FileSystem;
+using FileSystemCommon.Api.Models.Configuration;
+using FileSystemCommon.Api.Models.FileSystem;
 
 namespace FileSystemCommon
 {
