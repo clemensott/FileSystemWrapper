@@ -79,7 +79,7 @@ namespace FileSystemUWP.Sync.Definitions
         private object ServerPathConverter_ConvertEvent(object value, Type targetType, object parameter, string language)
         {
             PathPart[] serverPath = (PathPart[])value;
-            return serverPath.GetNamePath(edit.Api.Config.DirectorySeparatorChar);
+            return serverPath.GetNamePath();
         }
 
         private object LinesConverter_ConvertEvent(object value, Type targetType, object parameter, string language)

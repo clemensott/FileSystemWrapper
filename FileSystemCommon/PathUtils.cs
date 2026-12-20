@@ -137,9 +137,9 @@ namespace FileSystemCommon
             return "application/octet-stream";
         }
 
-        public static string GetNamePath(this IEnumerable<PathPart> parts, char separator)
+        public static string GetNamePath(this IEnumerable<PathPart> parts)
         {
-            return parts != null ? string.Join(separator.ToString(), parts.Select(p => p.Name)) : string.Empty;
+            return parts != null ? JoinPaths(parts.Select(p => p.Name)) : string.Empty;
         }
 
         public static string ToName(this IEnumerable<PathPart> parts)

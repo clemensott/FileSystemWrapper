@@ -31,15 +31,8 @@ namespace FileSystemCommonUWP.API
 
         public string[] RawCookies { get; set; }
 
-        public Config Config { get; private set; }
-
         public Api()
         {
-            Config = new Config()
-            {
-                DirectorySeparatorChar = '/',
-                AltDirectorySeparatorChar = '/',
-            };
         }
 
         public Api Clone()
@@ -50,11 +43,6 @@ namespace FileSystemCommonUWP.API
                 BaseUrl = BaseUrl,
                 Username = Username,
                 RawCookies = RawCookies?.ToArray(),
-                Config = new Config()
-                {
-                    DirectorySeparatorChar = Config?.DirectorySeparatorChar ?? '/',
-                    AltDirectorySeparatorChar = Config?.AltDirectorySeparatorChar ?? '/',
-                },
             };
         }
 
@@ -98,18 +86,11 @@ namespace FileSystemCommonUWP.API
             }
         }
 
-        public async Task<bool> LoadConfig()
-        {
-            Uri uri = GetUri("/api/config");
-            Config = await Request<Config>(uri, HttpMethod.Get);
-            return Config != null;
-        }
-
         public Task<bool> FolderExists(string path)
         {
             if (string.IsNullOrWhiteSpace(path)) return Task.FromResult(false);
 
-            Uri uri = GetUri("/api/folders/exists", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/folders/exists", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return Request<bool>(uri, HttpMethod.Get);
         }
 
@@ -117,7 +98,7 @@ namespace FileSystemCommonUWP.API
             FileSystemItemSortType? sortType = null, FileSystemItemSortDirection? sortDirection = null)
         {
             List<KeyValuePair<string, string>> values = new List<KeyValuePair<string, string>>();
-            values.Add(new KeyValuePair<string, string>("path", Utils.EncodePath(path)));
+            values.Add(new KeyValuePair<string, string>("path", PathUtils.EncodePath(path)));
             if (sortType.HasValue)
             {
                 values.Add(new KeyValuePair<string, string>("sortType", sortType.Value.ToString()));
@@ -132,19 +113,19 @@ namespace FileSystemCommonUWP.API
 
         public Task<FolderItemInfo> GetFolderInfo(string path)
         {
-            Uri uri = GetUri("/api/folders/info", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/folders/info", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return Request<FolderItemInfo>(uri, HttpMethod.Get);
         }
 
         public Task<FolderItemInfoWithSize> GetFolderInfoWithSize(string path)
         {
-            Uri uri = GetUri("/api/folders/infoWithSize", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/folders/infoWithSize", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return Request<FolderItemInfoWithSize>(uri, HttpMethod.Get);
         }
 
         public Task<bool> CreateFolder(string path)
         {
-            Uri uri = GetUri("/api/folders", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/folders", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return Request(uri, HttpMethod.Post);
         }
 
@@ -159,7 +140,7 @@ namespace FileSystemCommonUWP.API
         {
             if (string.IsNullOrWhiteSpace(path)) return Task.FromResult(false);
 
-            Uri uri = GetUri("/api/files/exists", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/files/exists", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return Request<bool>(uri, HttpMethod.Get);
         }
 
@@ -179,7 +160,7 @@ namespace FileSystemCommonUWP.API
 
         public Task<FileItemInfo> GetFileInfo(string path)
         {
-            Uri uri = GetUri("/api/files/info", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/files/info", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return Request<FileItemInfo>(uri, HttpMethod.Get);
         }
 
@@ -200,7 +181,7 @@ namespace FileSystemCommonUWP.API
         public Task<string> GetFileHash(string path, int? partialSize = null)
         {
             List<KeyValuePair<string, string>> values = new List<KeyValuePair<string, string>>();
-            values.Add(new KeyValuePair<string, string>("path", Utils.EncodePath(path)));
+            values.Add(new KeyValuePair<string, string>("path", PathUtils.EncodePath(path)));
 
             if (partialSize.HasValue)
             {
@@ -229,20 +210,20 @@ namespace FileSystemCommonUWP.API
         public Task<bool> CopyFile(string srcPath, string destPath)
         {
             IEnumerable<KeyValuePair<string, string>> values = KeyValuePairsUtils
-                .CreatePairs("srcPath", Utils.EncodePath(srcPath), "destPath", Utils.EncodePath(srcPath));
+                .CreatePairs("srcPath", PathUtils.EncodePath(srcPath), "destPath", PathUtils.EncodePath(srcPath));
             return Request(GetUri("/api/files/copy", values), HttpMethod.Post);
         }
 
         public Task<bool> MoveFile(string srcPath, string destPath)
         {
             IEnumerable<KeyValuePair<string, string>> values = KeyValuePairsUtils
-                .CreatePairs("srcPath", Utils.EncodePath(srcPath), "destPath", Utils.EncodePath(srcPath));
+                .CreatePairs("srcPath", PathUtils.EncodePath(srcPath), "destPath", PathUtils.EncodePath(srcPath));
             return Request(GetUri("/api/files/move", values), HttpMethod.Post);
         }
 
         public async Task<bool> UploadFile(string path, IInputStream stream)
         {
-            Uri uri = GetUri("/api/files", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/files", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             using (HttpMultipartFormDataContent content = new HttpMultipartFormDataContent())
             {
                 content.Add(new HttpStreamContent(stream), "FileContent", "file");
@@ -252,19 +233,19 @@ namespace FileSystemCommonUWP.API
 
         public Task<bool> DeleteFile(string path)
         {
-            Uri uri = GetUri("/api/files", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/files", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return Request(uri, HttpMethod.Delete);
         }
 
         public Task<IRandomAccessStreamWithContentType> GetFileRandomAccessStream(string path)
         {
-            Uri uri = GetUri("/api/files", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/files", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return RequestRandmomAccessStream(uri, HttpMethod.Get);
         }
 
         public async Task DownloadFile(string path, StorageFile destFile)
         {
-            Uri uri = GetUri("/api/files/download", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/files/download", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             if (uri == null) return;
 
             using (IRandomAccessStream fileStream = await destFile.OpenAsync(FileAccessMode.ReadWrite))
@@ -288,7 +269,7 @@ namespace FileSystemCommonUWP.API
 
         public Task<string> StartBigFileUpload(string path)
         {
-            Uri uri = GetUri("/api/bigFile/start", KeyValuePairsUtils.CreatePairs("path", Utils.EncodePath(path)));
+            Uri uri = GetUri("/api/bigFile/start", KeyValuePairsUtils.CreatePairs("path", PathUtils.EncodePath(path)));
             return RequestString(uri, HttpMethod.Post);
         }
 

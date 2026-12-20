@@ -137,7 +137,7 @@ namespace FileSystemUWP.Sync.Definitions
 
         private object ServerPathConverter_ConvertEvent(object value, Type targetType, object parameter, string language)
         {
-            return ((PathPart[])value).GetNamePath(server.Api.Config.DirectorySeparatorChar);
+            return ((PathPart[])value).GetNamePath();
         }
 
         private void GidSyncPair_Holding(object sender, HoldingRoutedEventArgs e)

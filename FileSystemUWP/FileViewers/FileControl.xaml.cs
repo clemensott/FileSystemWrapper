@@ -49,7 +49,7 @@ namespace FileSystemUWP.FileViewers
 
         public Task Activate(bool resumePlayback)
         {
-            string contentType = Utils.GetContentType(Source.Extension);
+            string contentType = PathUtils.GetContentType(Source.Extension);
             string mainType = contentType.Split('/')[0];
 
             return Activate(mainType, contentType, resumePlayback);
@@ -122,7 +122,7 @@ namespace FileSystemUWP.FileViewers
         private void PrepareForActivation()
         {
             Source = (FileSystemItem)DataContext;
-            string contentType = Utils.GetContentType(Source.Extension);
+            string contentType = PathUtils.GetContentType(Source.Extension);
             string mainType = contentType.Split('/')[0];
 
             main.Children.Clear();

@@ -37,7 +37,7 @@ namespace FileSystemUWP.Picker
             PickerControl s = (PickerControl)sender;
             FileSystemItem? value = (FileSystemItem?)e.NewValue;
 
-            s.CurrentFolderNamePath = value?.PathParts.GetNamePath(s.Api.Config.DirectorySeparatorChar);
+            s.CurrentFolderNamePath = value?.PathParts.GetNamePath();
         }
 
         public static readonly DependencyProperty CurrentFolderNamePathProperty = DependencyProperty.Register("CurrentFolderNamePath",
@@ -211,7 +211,7 @@ namespace FileSystemUWP.Picker
             if (currentPath == null || currentPath.Length == 0) return Task.CompletedTask;
 
             string newPath = currentPath.Length == 1 ? string.Empty : currentPath[currentPath.Length - 2].Path;
-            string newFolderNamePath = currentPath.Take(currentPath.Length - 1).GetNamePath(Api.Config.DirectorySeparatorChar);
+            string newFolderNamePath = currentPath.Take(currentPath.Length - 1).GetNamePath();
             return SetCurrentFolder(newPath, newFolderNamePath);
         }
 
@@ -236,7 +236,7 @@ namespace FileSystemUWP.Picker
 
         private Task SetCurrentFolder(FileSystemItem folder, bool clearItems)
         {
-            return SetCurrentFolder(folder.FullPath, folder.PathParts.GetNamePath(Api.Config.DirectorySeparatorChar), clearItems);
+            return SetCurrentFolder(folder.FullPath, folder.PathParts.GetNamePath(), clearItems);
         }
 
         public Task SetCurrentFolder(string path, string folderNamePath = null)

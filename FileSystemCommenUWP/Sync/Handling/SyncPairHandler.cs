@@ -129,8 +129,8 @@ namespace FileSystemCommonUWP.Sync.Handling
 
         private FilePair CreateFilePair(string serverBasePath, string relPath, StorageFile localFile, bool serverFileExists)
         {
-            string relativePath = relPath.Trim(api.Config.DirectorySeparatorChar);
-            string serverFullPath = api.Config.JoinPaths(serverBasePath, relPath);
+            string relativePath = relPath.Trim(PathUtils.DefaultConfig.DirectorySeparatorChar);
+            string serverFullPath = PathUtils.JoinPaths(serverBasePath, relPath);
             string name = Path.GetFileName(serverFullPath);
             return new FilePair(name, relativePath, serverFullPath, serverFileExists, localFile);
         }
@@ -192,7 +192,7 @@ namespace FileSystemCommonUWP.Sync.Handling
 
                 ProgressHandler.UpdateCurrentQueryFolderRelPath(relPath);
 
-                string serverFolderPath = api.Config.JoinPaths(serverPath, relPath);
+                string serverFolderPath = PathUtils.JoinPaths(serverPath, relPath);
 
                 Task<FolderContent> serverFolderContentTask = api.FolderContent(serverFolderPath);
                 IAsyncOperation<IReadOnlyList<StorageFile>> localFilesTask = localFolder?.GetFilesAsync();
@@ -211,7 +211,7 @@ namespace FileSystemCommonUWP.Sync.Handling
                 {
                     if (!CheckAllowAndDenyList(serverFile.Path)) continue;
 
-                    string relFilePath = api.Config.JoinPaths(relPath, serverFile.Name);
+                    string relFilePath = PathUtils.JoinPaths(relPath, serverFile.Name);
                     StorageFile localFile;
 
                     ProgressHandler.AddFileToAll(new SyncPairRunFile()
@@ -230,8 +230,8 @@ namespace FileSystemCommonUWP.Sync.Handling
 
                 foreach (StorageFile localFile in localFiles.Values)
                 {
-                    string relFilePath = api.Config.JoinPaths(relPath, localFile.Name);
-                    string serverFilePath = api.Config.JoinPaths(serverPath, relFilePath);
+                    string relFilePath = PathUtils.JoinPaths(relPath, localFile.Name);
+                    string serverFilePath = PathUtils.JoinPaths(serverPath, relFilePath);
 
                     if (!CheckAllowAndDenyList(serverFilePath)) continue;
 
@@ -258,7 +258,7 @@ namespace FileSystemCommonUWP.Sync.Handling
                 foreach (FolderSortItem serverSubFolder in serverSubFolders)
                 {
                     int index;
-                    string relSubFolderPath = api.Config.JoinPaths(relPath, serverSubFolder.Name);
+                    string relSubFolderPath = PathUtils.JoinPaths(relPath, serverSubFolder.Name);
                     StorageFolder localSubFolder = null;
 
                     if (localSubFolders.TryIndexOf(f => string.Equals(f.Name, serverSubFolder.Name, StringComparison.OrdinalIgnoreCase), out index))
@@ -483,7 +483,7 @@ namespace FileSystemCommonUWP.Sync.Handling
 
         private async Task<(StorageFolder folder, string fileName)> TryCreateLocalFolder(string relPath, StorageFolder localBaseFolder)
         {
-            string[] parts = relPath.Split(api.Config.DirectorySeparatorChar);
+            string[] parts = relPath.Split(PathUtils.DefaultConfig.DirectorySeparatorChar);
             StorageFolder preFolder = localBaseFolder;
 
             for (int i = 0; i < parts.Length - 1; i++)
@@ -538,7 +538,7 @@ namespace FileSystemCommonUWP.Sync.Handling
 
         private async Task<bool> TryCreateServerFolder(string serverFilePath)
         {
-            string parentPath = api.Config.GetParentPath(serverFilePath);
+            string parentPath = PathUtils.GetParentPath(serverFilePath);
             if (serverFolderExistsCache.Contains(parentPath)) return true;
             if (await api.FolderExists(parentPath))
             {
@@ -546,12 +546,12 @@ namespace FileSystemCommonUWP.Sync.Handling
                 return true;
             }
 
-            string[] parts = serverFilePath.Split(api.Config.DirectorySeparatorChar);
+            string[] parts = serverFilePath.Split(PathUtils.DefaultConfig.DirectorySeparatorChar);
             string currentFolderPath = string.Empty;
 
             for (int i = 0; i < parts.Length - 1; i++)
             {
-                currentFolderPath = api.Config.JoinPaths(currentFolderPath, parts[i]);
+                currentFolderPath = PathUtils.JoinPaths(currentFolderPath, parts[i]);
 
                 if (serverFolderExistsCache.Contains(currentFolderPath)) continue;
                 if (await api.FolderExists(currentFolderPath))

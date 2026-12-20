@@ -103,9 +103,7 @@ namespace FileSystemBackgroundUWP.Sync
                 BaseUrl = baseUrl,
             };
 
-            if (!await api.Ping()) throw new Exception("API is not reachable");
-
-            return await api.LoadConfig() ? api : throw new Exception("Couldn't load config from API");
+            return await api.Ping() ? api : throw new Exception("API is not reachable");
         }
 
         private Timer StartTimer(IBackgroundTaskInstance taskInstance)

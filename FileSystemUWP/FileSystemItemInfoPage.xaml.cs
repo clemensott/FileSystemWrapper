@@ -1,4 +1,5 @@
-﻿using FileSystemCommon.Models.FileSystem;
+﻿using FileSystemCommon;
+using FileSystemCommon.Models.FileSystem;
 using FileSystemCommon.Models.FileSystem.Files;
 using FileSystemCommon.Models.FileSystem.Folders;
 using FileSystemCommonUWP.API;
@@ -56,7 +57,7 @@ namespace FileSystemUWP
 
         private object PathConverter_ConvertEvent(object value, Type targetType, object parameter, string language)
         {
-            return ((PathPart[])value).Select(p => p.Name).Join(api.Config.DirectorySeparatorChar.ToString());
+            return ((PathPart[])value).GetNamePath();
         }
 
         private object SizeCon_ConvertEvent(object value, Type targetType, object parameter, string language)

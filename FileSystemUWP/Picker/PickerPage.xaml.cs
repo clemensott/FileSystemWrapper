@@ -84,7 +84,7 @@ namespace FileSystemUWP.Picker
                     PathPart[] filePathParts = (pcView.CurrentFolder?.PathParts).ToNotNull().ConcatParams(new PathPart()
                     {
                         Name = name,
-                        Path = picking.Api.Config.JoinPaths(pcView.CurrentFolder?.FullPath, name),
+                        Path = PathUtils.JoinPaths(pcView.CurrentFolder?.FullPath, name),
                     }).ToArray();
 
                     picking.SetResult(filePathParts);

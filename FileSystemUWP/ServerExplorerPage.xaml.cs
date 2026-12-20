@@ -111,8 +111,7 @@ namespace FileSystemUWP
         private static async Task<bool> Ping(Api api)
         {
             return !string.IsNullOrWhiteSpace(api.BaseUrl) &&
-                await api.IsAuthorized() &&
-                await api.LoadConfig();
+                await api.IsAuthorized();
         }
 
         private async void CallApiSettingsPage()
@@ -348,7 +347,7 @@ namespace FileSystemUWP
                 name = tbx.Text.Trim();
                 if (name.Length == 0 || name.Any(c => Path.GetInvalidFileNameChars().Contains(c))) continue;
 
-                string path = viewModel.Api.Config.JoinPaths(pcView.CurrentFolder.Value.FullPath, name);
+                string path = PathUtils.JoinPaths(pcView.CurrentFolder.Value.FullPath, name);
 
                 await UiUtils.TryAgain("Try again?", "Create folder error",
                     () => viewModel.Api.CreateFolder(path),
@@ -375,7 +374,7 @@ namespace FileSystemUWP
             {
                 if (srcFile == null) return;
 
-                string path = viewModel.Api.Config.JoinPaths(pcView.CurrentFolder.Value.FullPath, srcFile.Name);
+                string path = PathUtils.JoinPaths(pcView.CurrentFolder.Value.FullPath, srcFile.Name);
 
                 await UiUtils.TryAgain("Try again?", "Uplaod file error",
                     () => viewModel.Api.UploadFile(path, srcFile),

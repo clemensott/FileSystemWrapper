@@ -1,12 +1,8 @@
 ﻿using FileSystemCommon;
-using FileSystemCommon.Models.FileSystem;
 using FileSystemUWP.Controls;
 using FileSystemUWP.Models;
-using StdOttStandard.Linq;
 using StdOttUwp;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Windows.UI.Xaml.Controls;
 
@@ -18,7 +14,7 @@ namespace FileSystemUWP
         {
             if (item.IsFolder) return Symbol.Folder;
 
-            string contentType = Utils.GetContentType(item.Extension);
+            string contentType = PathUtils.GetContentType(item.Extension);
             switch (contentType.Split('/')[0])
             {
                 case "text":

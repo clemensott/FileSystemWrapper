@@ -101,7 +101,7 @@ namespace FileSystemUWP.Sync.Handling
                 ConflictHandlingType = sync.ConflictHandlingType,
                 Name = sync.Name,
                 LocalFolderToken = sync.LocalFolderToken,
-                ServerNamePath = sync.ServerPath.GetNamePath(api.Config.DirectorySeparatorChar),
+                ServerNamePath = sync.ServerPath.GetNamePath(),
                 ServerPath = sync.ServerPath.LastOrDefault().Path,
                 AllowList = sync.AllowList?.ToArray(),
                 DenyList = sync.DenyList?.ToArray(),
