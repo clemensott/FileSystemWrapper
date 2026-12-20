@@ -126,21 +126,24 @@ namespace FileSystemWeb.Helpers
         private static IEnumerable<FolderSortItem> GetFolders(InternalFolder folder,
               FileSystemItemSortType sortType)
         {
-            char directorySeparatorChar = PathUtils.DefaultConfig.DirectorySeparatorChar;
             if (string.IsNullOrWhiteSpace(folder.PhysicalPath))
             {
                 return DriveInfo.GetDrives()
                     .Where(d => d.IsReady)
-                    .Select(d => new FolderSortItem()
+                    .Select(d =>
                     {
-                        Name = d.Name,
-                        Path = PathUtils.JoinPaths(folder.VirtualPath, d.Name),
-                        SharedId = null,
-                        Permission = folder.Permission,
-                        Deletable = false,
-                        SortKeys = new string[] {
-                            GetDirectorySortKey(d.Name, sortType),
-                        },
+                        string name = d.Name.TrimEnd(Path.DirectorySeparatorChar);
+                        return  new FolderSortItem()
+                        {
+                            Name = name,
+                            Path = PathUtils.JoinPaths(folder.VirtualPath, name),
+                            SharedId = null,
+                            Permission = folder.Permission,
+                            Deletable = false,
+                            SortKeys = new string[] {
+                                GetDirectorySortKey(d.Name, sortType),
+                            },
+                        };
                     });
             }
 
@@ -152,7 +155,7 @@ namespace FileSystemWeb.Helpers
                     return new FolderSortItem()
                     {
                         Name = name,
-                        Path = $"{folder.VirtualPath}{directorySeparatorChar}{name}",
+                        Path = PathUtils.JoinPaths(folder.VirtualPath, name),
                         SharedId = null,
                         Permission = folder.Permission,
                         Deletable = true,
@@ -187,7 +190,7 @@ namespace FileSystemWeb.Helpers
                     {
                         Name = name,
                         Extension = Path.GetExtension(path),
-                        Path = Path.Join(folder.VirtualPath, name),
+                        Path = PathUtils.JoinPaths(folder.VirtualPath, name),
                         SharedId = null,
                         Permission = (FileSystemCommon.Models.FileSystem.Files.FileItemPermission)folder.Permission,
                         SortKeys = new string[] { name },

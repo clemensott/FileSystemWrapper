@@ -187,7 +187,7 @@ namespace FileSystemCommon
 
         public static string[] SplitVirtualPath(Config config, string path)
         {
-            return path.Split(new char[] { config.DirectorySeparatorChar, config.AltDirectorySeparatorChar }, 2);
+            return path.Split(new char[] { config.DirectorySeparatorChar, config.AltDirectorySeparatorChar });
         }
 
         public static string GetParentPath(string path)
