@@ -162,7 +162,7 @@ namespace FileSystemCommonUWP.Database.Servers
             return await sqlExecuteService.ExecuteReadAllAsync(reader => (int)reader.GetInt64("value_id"), sql, parameters);
         }
 
-        private async Task<IList<int>> SelecCurrentSyncPairRunIds(int serverId)
+        private async Task<IList<int>> SelectCurrentSyncPairRunIds(int serverId)
         {
             return await SelectSyncPairValueIds(serverId, "current_sync_pair_run_id");
         }
@@ -174,7 +174,7 @@ namespace FileSystemCommonUWP.Database.Servers
 
         public async Task DeleteServer(ServerInfo server)
         {
-            IList<int> syncPairRunIdsToDelete = await SelecCurrentSyncPairRunIds(server.Id);
+            IList<int> syncPairRunIdsToDelete = await SelectCurrentSyncPairRunIds(server.Id);
             IList<int> syncPairResultIdsToDelete = await SelectLastSyncPairResultIds(server.Id);
 
             string syncPairRunIdsValues = string.Concat(syncPairRunIdsToDelete.Select((_, i) => $"@runId{i},"));
