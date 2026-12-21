@@ -1,11 +1,13 @@
 using FileSystemCommon.Services.Database;
 using FileSystemCommon.Services.Database.Models;
 using FileSystemCommon.Services.Platform;
+using FileSystemUno.Presentation.FileSystem;
 
 namespace FileSystemUno.Presentation;
 
 public partial class MainViewModel : ObservableObject
 {
+    private readonly IServiceProvider serviceProvider;
     private readonly INavigator navigator;
 
     private IDatabase Database { get; }
@@ -35,11 +37,31 @@ public partial class MainViewModel : ObservableObject
     public ServerModel? SelectedServer
     {
         get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                HasSelectedServer = value != null;
+                FileSystemBrowser = value == null ? null : new FileSystemBrowserViewModel(value, serviceProvider);
+            }
+        }
+    }
+
+    public bool HasSelectedServer
+    {
+        get;
         set => SetProperty(ref field, value);
     }
 
-    public MainViewModel(IPlatform platform, IDatabase database, INavigator navigator)
+    public FileSystemBrowserViewModel? FileSystemBrowser
     {
+        get;
+        set => SetProperty(ref field, value);
+    }
+
+    public MainViewModel(IPlatform platform, IDatabase database, INavigator navigator, IServiceProvider serviceProvider)
+    {
+        this.serviceProvider = serviceProvider;
         this.navigator = navigator;
 
         Database = database;
@@ -47,6 +69,8 @@ public partial class MainViewModel : ObservableObject
         HasServerSelection = platform.IsMultiServer;
         HasSynchronisation = platform.HasLocalFileSystem;
         Servers = [];
+
+        // FileSystemBrowser = new FileSystemBrowserViewModel();
     }
 
     private async Task LoadServers()

@@ -169,7 +169,10 @@ namespace FileSystemWeb.Controllers
             string userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
             InternalFolder folder = await ShareFolderHelper.GetFolderItem(virtualPath, dbContext, userId);
 
-            if (!folder.Permission.Read) throw new ForbiddenException("No read permission", 7022);
+            if (!folder.Permission.List || !folder.Permission.Read)
+            {
+                throw new ForbiddenException("No read permission", 7022);
+            }
 
             Response.ContentType = "application/zip";
             Response.Headers.ContentDisposition =

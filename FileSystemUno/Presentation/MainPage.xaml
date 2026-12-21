@@ -7,6 +7,7 @@
       xmlns:uen="using:Uno.Extensions.Navigation.UI"
       xmlns:utu="using:Uno.Toolkit.UI"
       xmlns:us="using:Uno.Simple"
+      xmlns:fs="using:FileSystemUno.Presentation.FileSystem"
       xmlns:dbm="using:FileSystemCommon.Services.Database.Models"
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
@@ -95,7 +96,13 @@
                 </ListView>
             </Grid>
             <Grid uen:Region.Name="FileSystem" Visibility="Visible">
-                <TextBlock Text="Browse file system" HorizontalAlignment="Center" />
+                <fs:FileSystemBrowserControl HorizontalAlignment="Stretch"
+                                             VerticalAlignment="Stretch"
+                                             DataContext="{Binding FileSystemBrowser}"
+                                             Visibility="{Binding HasSelectedServer}"/>
+                <TextBlock HorizontalAlignment="Center"
+                           Text="No server selected"
+                           Visibility="{Binding !FileSystemBrowser}" />
             </Grid>
             <Grid uen:Region.Name="Syncs" Visibility="Collapsed">
                 <TextBlock Text="Manage synchronisation" HorizontalAlignment="Center" />

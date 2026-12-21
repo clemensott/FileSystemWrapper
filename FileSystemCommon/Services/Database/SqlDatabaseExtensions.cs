@@ -46,9 +46,9 @@ static class SqlDatabaseExtensions
         }
     }
 
-    public static KeyValuePair<string, object> CreateParam(string key, object value)
+    public static KeyValuePair<string, object?> CreateParam(string key, object? value)
     {
-        return new KeyValuePair<string, object>(key, value);
+        return new KeyValuePair<string, object?>(key, value);
     }
 
     public static long? ToNullableLong(bool? value)

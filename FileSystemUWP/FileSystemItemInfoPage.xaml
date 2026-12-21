@@ -61,7 +61,7 @@
                 <TextBlock Grid.Column="1" Grid.Row="3" Margin="5" Text="{Binding Info.LastAccessTime}"/>
 
                 <TextBlock Grid.Row="4" Text="Creation:" FontWeight="SemiBold" Margin="5"/>
-                <TextBlock Grid.Column="1" Grid.Row="4" Margin="5" Text="{Binding Info.LastAccessTime}"/>
+                <TextBlock Grid.Column="1" Grid.Row="4" Margin="5" Text="{Binding Info.CreationTime}"/>
 
                 <Grid Grid.ColumnSpan="2" Grid.RowSpan="6" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
                       Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"

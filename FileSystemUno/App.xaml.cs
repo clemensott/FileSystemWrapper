@@ -90,7 +90,8 @@ public partial class App : Application
                         .AddSingleton<ISyncPairsRepo, SyncPairsRepo>();
 #else
                     services
-                        .AddSingleton<IPlatform, WebPlatform>();
+                        .AddSingleton<IPlatform, WebPlatform>()
+                        .AddSingleton<IDatabase, WebDatabase>();
 #endif
                 })
                 .UseNavigation(RegisterRoutes)
